@@ -24,10 +24,10 @@ export const YourRankingsCard = ({
   if (isLoading) {
     return (
       <div className="card p-6 space-y-4">
-        <h3 className="text-sm font-semibold text-p-primary">Your Rankings</h3>
+        <h3 className="text-sm font-semibold text-slate-900">Your Rankings</h3>
         <div className="animate-pulse space-y-3">
-          <div className="h-4 bg-p-muted rounded w-3/4"></div>
-          <div className="h-4 bg-p-muted rounded w-1/2"></div>
+          <div className="h-4 bg-slate-200 rounded w-3/4"></div>
+          <div className="h-4 bg-slate-200 rounded w-1/2"></div>
         </div>
       </div>
     );
@@ -36,7 +36,7 @@ export const YourRankingsCard = ({
   if (!appearances) {
     return (
       <div className="card p-6 space-y-3 border border-amber-200 bg-amber-50">
-        <h3 className="text-sm font-semibold text-p-primary">Your Rankings</h3>
+        <h3 className="text-sm font-semibold text-slate-900">Your Rankings</h3>
         <p className="text-xs text-amber-700">
           Run a scan to see where <strong>{targetName}</strong> ranks for "<strong>{keyword}</strong>"
         </p>
@@ -65,8 +65,8 @@ export const YourRankingsCard = ({
   return (
     <div className={`card p-6 space-y-5 border ${getBgColor(gridHealth)}`}>
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold text-p-primary">Your Rankings for "{keyword}"</h3>
-        <p className="text-xs text-p-muted">{targetName}</p>
+        <h3 className="text-sm font-semibold text-slate-900">Your Rankings for "{keyword}"</h3>
+        <p className="text-xs text-slate-500">{targetName}</p>
       </div>
 
       <div className="grid grid-cols-4 gap-3">

@@ -13,10 +13,10 @@ export const GMBHealthScore = ({ business, isLoading }: GMBHealthScoreProps) => 
   if (isLoading) {
     return (
       <div className="card p-6 space-y-4">
-        <h3 className="text-sm font-semibold text-p-primary">GMB Health Score</h3>
+        <h3 className="text-sm font-semibold text-slate-900">GMB Health Score</h3>
         <div className="animate-pulse space-y-3">
-          <div className="h-4 bg-p-muted rounded w-3/4"></div>
-          <div className="h-4 bg-p-muted rounded w-1/2"></div>
+          <div className="h-4 bg-slate-200 rounded w-3/4"></div>
+          <div className="h-4 bg-slate-200 rounded w-1/2"></div>
         </div>
       </div>
     );
@@ -81,8 +81,8 @@ export const GMBHealthScore = ({ business, isLoading }: GMBHealthScoreProps) => 
   return (
     <div className={`card p-6 space-y-5 border ${getScoreBgColor(overallScore)}`}>
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-p-primary">GMB Optimization Score</h3>
-        <p className="text-xs text-p-muted">{business.name}</p>
+        <h3 className="text-sm font-semibold text-slate-900">GMB Optimization Score</h3>
+        <p className="text-xs text-slate-500">{business.name}</p>
       </div>
 
       <div className="flex items-center gap-4">
@@ -92,11 +92,11 @@ export const GMBHealthScore = ({ business, isLoading }: GMBHealthScoreProps) => 
           >
             {overallScore}
           </div>
-          <div className="text-xs text-p-muted text-center">out of 100</div>
+          <div className="text-xs text-slate-500 text-center">out of 100</div>
         </div>
 
         <div className="flex-1 space-y-2">
-          <div className="w-full bg-p-muted rounded-full h-2">
+          <div className="w-full bg-slate-200 rounded-full h-2">
             <div
               className={`h-2 rounded-full transition-all ${
                 overallScore >= 80 ? "bg-green-600" : overallScore >= 60 ? "bg-amber-600" : "bg-red-600"
@@ -117,20 +117,20 @@ export const GMBHealthScore = ({ business, isLoading }: GMBHealthScoreProps) => 
         </div>
       </div>
 
-      <div className="grid grid-cols-5 gap-2 pt-3 border-t border-p-border">
+      <div className="grid grid-cols-5 gap-2 pt-3 border-t border-slate-200">
         {/* Rating */}
         <div className="text-center">
           {business.rating !== undefined && business.rating > 0 ? (
             <>
               <div className="text-lg mb-1">⭐</div>
-              <div className="text-xs font-semibold text-p-primary">{business.rating.toFixed(1)}</div>
-              <div className="text-xs text-p-muted">Rating</div>
+              <div className="text-xs font-semibold text-slate-900">{business.rating.toFixed(1)}</div>
+              <div className="text-xs text-slate-500">Rating</div>
             </>
           ) : (
             <>
               <div className="text-lg mb-1 opacity-30">⭐</div>
               <div className="text-xs font-semibold text-red-600">Missing</div>
-              <div className="text-xs text-p-muted">Rating</div>
+              <div className="text-xs text-slate-500">Rating</div>
             </>
           )}
         </div>
@@ -140,14 +140,14 @@ export const GMBHealthScore = ({ business, isLoading }: GMBHealthScoreProps) => 
           {business.reviewCount !== undefined && business.reviewCount > 0 ? (
             <>
               <div className="text-lg mb-1">💬</div>
-              <div className="text-xs font-semibold text-p-primary">{business.reviewCount}</div>
-              <div className="text-xs text-p-muted">Reviews</div>
+              <div className="text-xs font-semibold text-slate-900">{business.reviewCount}</div>
+              <div className="text-xs text-slate-500">Reviews</div>
             </>
           ) : (
             <>
               <div className="text-lg mb-1 opacity-30">💬</div>
               <div className="text-xs font-semibold text-red-600">0</div>
-              <div className="text-xs text-p-muted">Reviews</div>
+              <div className="text-xs text-slate-500">Reviews</div>
             </>
           )}
         </div>
@@ -157,14 +157,14 @@ export const GMBHealthScore = ({ business, isLoading }: GMBHealthScoreProps) => 
           {business.photoCount !== undefined && business.photoCount > 0 ? (
             <>
               <div className="text-lg mb-1">📸</div>
-              <div className="text-xs font-semibold text-p-primary">{business.photoCount}</div>
-              <div className="text-xs text-p-muted">Photos</div>
+              <div className="text-xs font-semibold text-slate-900">{business.photoCount}</div>
+              <div className="text-xs text-slate-500">Photos</div>
             </>
           ) : (
             <>
               <div className="text-lg mb-1 opacity-30">📸</div>
               <div className="text-xs font-semibold text-red-600">0</div>
-              <div className="text-xs text-p-muted">Photos</div>
+              <div className="text-xs text-slate-500">Photos</div>
             </>
           )}
         </div>
@@ -174,16 +174,16 @@ export const GMBHealthScore = ({ business, isLoading }: GMBHealthScoreProps) => 
           {business.businessType ? (
             <>
               <div className="text-lg mb-1">🏪</div>
-              <div className="text-xs font-semibold text-p-primary capitalize line-clamp-2">
+              <div className="text-xs font-semibold text-slate-900 capitalize line-clamp-2">
                 {business.businessType.replace(/_/g, " ")}
               </div>
-              <div className="text-xs text-p-muted">Type</div>
+              <div className="text-xs text-slate-500">Type</div>
             </>
           ) : (
             <>
               <div className="text-lg mb-1 opacity-30">🏪</div>
               <div className="text-xs font-semibold text-red-600">Missing</div>
-              <div className="text-xs text-p-muted">Type</div>
+              <div className="text-xs text-slate-500">Type</div>
             </>
           )}
         </div>
@@ -193,24 +193,24 @@ export const GMBHealthScore = ({ business, isLoading }: GMBHealthScoreProps) => 
           {business.currentlyOpen !== undefined ? (
             <>
               <div className="text-lg mb-1">{business.currentlyOpen ? "🟢" : "🔴"}</div>
-              <div className="text-xs font-semibold text-p-primary">
+              <div className="text-xs font-semibold text-slate-900">
                 {business.currentlyOpen ? "Open now" : "Closed"}
               </div>
-              <div className="text-xs text-p-muted">Status</div>
+              <div className="text-xs text-slate-500">Status</div>
             </>
           ) : (
             <>
               <div className="text-lg mb-1 opacity-30">🕐</div>
               <div className="text-xs font-semibold text-red-600">Missing</div>
-              <div className="text-xs text-p-muted">Hours</div>
+              <div className="text-xs text-slate-500">Hours</div>
             </>
           )}
         </div>
       </div>
 
-      <div className="space-y-2 pt-2 border-t border-p-border">
-        <h4 className="text-xs font-semibold text-p-primary">What needs fixing:</h4>
-        <ul className="space-y-1 text-xs text-p-muted">
+      <div className="space-y-2 pt-2 border-t border-slate-200">
+        <h4 className="text-xs font-semibold text-slate-900">What needs fixing:</h4>
+        <ul className="space-y-1 text-xs text-slate-500">
           {(!business.rating || business.rating === 0) && (
             <li className="text-red-600 font-medium">⚠️ No rating data - customers can't see your quality</li>
           )}

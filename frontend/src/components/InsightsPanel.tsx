@@ -66,10 +66,10 @@ export const InsightsPanel = ({ insights, isLoading = false }: InsightsPanelProp
   if (isLoading) {
     return (
       <div className="card p-6 space-y-4">
-        <h3 className="text-sm font-semibold text-p-primary">Key Insights</h3>
+        <h3 className="text-sm font-semibold text-slate-900">Key Insights</h3>
         <div className="animate-pulse space-y-3">
-          <div className="h-32 bg-p-muted rounded"></div>
-          <div className="h-24 bg-p-muted rounded"></div>
+          <div className="h-32 bg-slate-200 rounded"></div>
+          <div className="h-24 bg-slate-200 rounded"></div>
         </div>
       </div>
     );
@@ -78,10 +78,10 @@ export const InsightsPanel = ({ insights, isLoading = false }: InsightsPanelProp
   if (!insights || insights.length === 0) {
     return (
       <div className="card p-6">
-        <h3 className="text-sm font-semibold text-p-primary mb-3">Key Insights</h3>
+        <h3 className="text-sm font-semibold text-slate-900 mb-3">Key Insights</h3>
         <div className="text-center py-8">
           <div className="text-3xl mb-2">💭</div>
-          <p className="text-sm text-p-muted">Run a scan to generate personalized insights</p>
+          <p className="text-sm text-slate-500">Run a scan to generate personalized insights</p>
         </div>
       </div>
     );
@@ -89,7 +89,7 @@ export const InsightsPanel = ({ insights, isLoading = false }: InsightsPanelProp
 
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-semibold text-p-primary">Key Insights</h3>
+      <h3 className="text-sm font-semibold text-slate-900">Key Insights</h3>
       {insights.map((insight) => (
         <div
           key={insight.id}

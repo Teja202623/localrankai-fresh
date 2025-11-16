@@ -509,4 +509,78 @@ router.get('/business/search', async (req: Request, res: Response) => {
   }
 })
 
+/**
+ * POST /api/v1/insights/business-summary
+ * Generate AI business summary from geo-grid stats
+ */
+router.post('/insights/business-summary', async (req: Request, res: Response) => {
+  try {
+    const { business, stats, competitors } = req.body
+
+    // Validate required fields
+    if (!business?.name || !stats) {
+      return res.status(400).json({ error: 'Missing required fields: business.name, stats' })
+    }
+
+    // Generate summary based on stats
+    const { gridSize, appearances, coveragePct, bestRank, avgRank } = stats
+    const { name } = business
+
+    let summaryParts = []
+
+    // Coverage summary
+    if (coveragePct >= 80) {
+      summaryParts.push(`Excellent geographic coverage with ${coveragePct}% of cells in the grid showing ${name}`)
+    } else if (coveragePct >= 50) {
+      summaryParts.push(`Good geographic presence with ${coveragePct}% coverage across the ${gridSize}x${gridSize} grid`)
+    } else if (coveragePct > 0) {
+      summaryParts.push(`Limited geographic coverage at ${coveragePct}% - opportunity to expand local presence`)
+    } else {
+      summaryParts.push(`${name} is not currently ranking in this geographic grid`)
+    }
+
+    // Ranking summary
+    if (bestRank && bestRank <= 3) {
+      summaryParts.push(`Strong ranking performance with best position at #${bestRank}`)
+    } else if (bestRank && bestRank <= 10) {
+      summaryParts.push(`Competitive ranking with best position at #${bestRank} in the grid`)
+    } else if (bestRank) {
+      summaryParts.push(`Ranking position #${bestRank} indicates opportunity for SEO optimization`)
+    }
+
+    // Average ranking
+    if (avgRank && avgRank <= 5) {
+      summaryParts.push(`Average rank of #${avgRank.toFixed(1)} shows dominant local presence`)
+    } else if (avgRank && avgRank <= 15) {
+      summaryParts.push(`Average rank of #${avgRank.toFixed(1)} is competitive for the area`)
+    }
+
+    // Competitor comparison
+    if (competitors && competitors.length > 0) {
+      const topCompetitor = competitors[0]
+      if (bestRank && topCompetitor.bestRank && bestRank < topCompetitor.bestRank) {
+        summaryParts.push(`Outranking top competitor ${topCompetitor.name} in many locations`)
+      } else if (bestRank && topCompetitor.bestRank && bestRank > topCompetitor.bestRank) {
+        summaryParts.push(`Consider strategies to improve ranking against ${topCompetitor.name} who ranks higher in ${topCompetitor.coveragePct}% of cells`)
+      }
+    }
+
+    // Actionable recommendation
+    if (coveragePct < 50) {
+      summaryParts.push(`Recommendation: Focus on local SEO to expand coverage and improve visibility across the service area`)
+    } else if (avgRank && avgRank > 10) {
+      summaryParts.push(`Recommendation: Optimize local content and citations to improve average ranking position`)
+    } else {
+      summaryParts.push(`Recommendation: Maintain current optimization efforts and monitor competitor movements`)
+    }
+
+    const summary = summaryParts.join('. ') + '.'
+
+    res.json({ summary })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error'
+    res.status(500).json({ error: message })
+  }
+})
+
 export default router

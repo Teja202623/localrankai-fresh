@@ -45,21 +45,21 @@ export const YourRankingsCard = ({
   }
 
   const getBgColor = (health: number) => {
-    if (health >= 60) return "bg-green-50 border-green-200";
-    if (health >= 30) return "bg-amber-50 border-amber-200";
-    return "bg-red-50 border-red-200";
+    if (health >= 60) return "bg-success-50 border-success-200";
+    if (health >= 30) return "bg-warning-50 border-warning-200";
+    return "bg-error-50 border-error-200";
   };
 
   const getTextColor = (health: number) => {
-    if (health >= 60) return "text-green-700";
-    if (health >= 30) return "text-amber-700";
-    return "text-red-700";
+    if (health >= 60) return "text-success-700";
+    if (health >= 30) return "text-warning-700";
+    return "text-error-700";
   };
 
   const getBadgeColor = (health: number) => {
-    if (health >= 60) return "bg-green-100 text-green-800 border-green-300";
-    if (health >= 30) return "bg-amber-100 text-amber-800 border-amber-300";
-    return "bg-red-100 text-red-800 border-red-300";
+    if (health >= 60) return "bg-success-100 text-success-800 border-success-300";
+    if (health >= 30) return "bg-warning-100 text-warning-800 border-warning-300";
+    return "bg-error-100 text-error-800 border-error-300";
   };
 
   return (

@@ -67,15 +67,15 @@ export const GMBHealthScore = ({ business, isLoading }: GMBHealthScoreProps) => 
       : 0;
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return "text-green-600";
-    if (score >= 60) return "text-amber-600";
-    return "text-red-600";
+    if (score >= 80) return "text-success-700";
+    if (score >= 60) return "text-warning-700";
+    return "text-error-700";
   };
 
   const getScoreBgColor = (score: number) => {
-    if (score >= 80) return "bg-green-50 border-green-200";
-    if (score >= 60) return "bg-amber-50 border-amber-200";
-    return "bg-red-50 border-red-200";
+    if (score >= 80) return "bg-success-50 border-success-200";
+    if (score >= 60) return "bg-warning-50 border-warning-200";
+    return "bg-error-50 border-error-200";
   };
 
   return (
@@ -99,20 +99,20 @@ export const GMBHealthScore = ({ business, isLoading }: GMBHealthScoreProps) => 
           <div className="w-full bg-slate-200 rounded-full h-2">
             <div
               className={`h-2 rounded-full transition-all ${
-                overallScore >= 80 ? "bg-green-600" : overallScore >= 60 ? "bg-amber-600" : "bg-red-600"
+                overallScore >= 80 ? "bg-success-600" : overallScore >= 60 ? "bg-warning-600" : "bg-error-600"
               }`}
               style={{ width: `${overallScore}%` }}
             ></div>
           </div>
 
           {overallScore >= 80 && (
-            <p className="text-xs text-green-700 font-medium">Great GMB optimization</p>
+            <p className="text-xs text-success-700 font-medium">Great GMB optimization</p>
           )}
           {overallScore >= 60 && overallScore < 80 && (
-            <p className="text-xs text-amber-700 font-medium">Good - room to improve</p>
+            <p className="text-xs text-warning-700 font-medium">Good - room to improve</p>
           )}
           {overallScore < 60 && (
-            <p className="text-xs text-red-700 font-medium">Needs improvement</p>
+            <p className="text-xs text-error-700 font-medium">Needs improvement</p>
           )}
         </div>
       </div>

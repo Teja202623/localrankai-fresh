@@ -63,21 +63,21 @@ export const BusinessProfileHero = ({
       : 0;
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return "text-green-600";
-    if (score >= 60) return "text-amber-600";
-    return "text-red-600";
+    if (score >= 80) return "text-success-700";
+    if (score >= 60) return "text-warning-700";
+    return "text-error-700";
   };
 
   const getScoreBgColor = (score: number) => {
-    if (score >= 80) return "bg-green-50 border-green-200";
-    if (score >= 60) return "bg-amber-50 border-amber-200";
-    return "bg-red-50 border-red-200";
+    if (score >= 80) return "bg-success-50 border-success-200";
+    if (score >= 60) return "bg-warning-50 border-warning-200";
+    return "bg-error-50 border-error-200";
   };
 
   const getRankingBgColor = (health: number) => {
-    if (health >= 60) return "bg-green-50 border-green-200";
-    if (health >= 30) return "bg-amber-50 border-amber-200";
-    return "bg-red-50 border-red-200";
+    if (health >= 60) return "bg-success-50 border-success-200";
+    if (health >= 30) return "bg-warning-50 border-warning-200";
+    return "bg-error-50 border-error-200";
   };
 
   return (

@@ -1,0 +1,58 @@
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.App-header {
+  text-align: center;
+  color: white;
+}
+
+.App-header h1 {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+}
+
+.App-header p {
+  font-size: 1.2rem;
+  opacity: 0.9;
+}
+
+.status-card {
+  background: white;
+  color: #333;
+  padding: 2rem;
+  border-radius: 12px;
+  margin-top: 2rem;
+  min-width: 300px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.status-card h2 {
+  margin-top: 0;
+  color: #667eea;
+}
+
+.health-info {
+  text-align: left;
+  margin-top: 1rem;
+}
+
+.health-info p {
+  margin: 0.5rem 0;
+}
+
+.success {
+  color: #10b981;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.error {
+  color: #ef4444;
+  font-weight: bold;
+}

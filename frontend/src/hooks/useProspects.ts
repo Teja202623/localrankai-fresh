@@ -132,7 +132,7 @@ export function useProspects() {
       }
 
       if (result.data) {
-        setProspects(prospects.map(p => p.id === id ? result.data : p));
+        setProspects(prospects.map(p => p && p.id === id ? result.data : p).filter(Boolean) as Prospect[]);
       }
       return result.data || null;
     } catch (err) {

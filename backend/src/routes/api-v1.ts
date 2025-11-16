@@ -247,44 +247,56 @@ router.get('/citations/audit', async (req: Request, res: Response) => {
     const mockCitations = {
       citations: [
         {
-          id: '1',
-          name: 'Yellow Pages AU',
-          businessName: 'Royal Plumbing',
+          source: 'Yellow Pages AU',
+          listingUrl: 'https://www.yellowpages.com.au/business/melbourne-vic/royal-plumbing',
+          name: 'Royal Plumbing',
           address: '123 Queen St, Melbourne VIC 3000',
           phone: '(03) 9123 4567',
-          consistency: 100,
+          status: 'present',
+          consistencyPct: 100,
+          issues: [],
+          duplicate: false,
           opportunityScore: 0.81,
-          status: 'verified'
+          recommendation: 'Fully optimized and consistent'
         },
         {
-          id: '2',
-          name: 'TrueLocal',
-          businessName: 'Royal Plumbing Services',
+          source: 'TrueLocal',
+          listingUrl: 'https://www.truelocal.com.au/business/melbourne-vic/royal-plumbing',
+          name: 'Royal Plumbing Services',
           address: '123 Queen Street, Melbourne, Victoria 3000',
           phone: '03-9123-4567',
-          consistency: 67,
+          status: 'mismatch',
+          consistencyPct: 67,
+          issues: ['Business name differs', 'Phone format inconsistent', 'Address format differs'],
+          duplicate: false,
           opportunityScore: 0.76,
-          status: 'inconsistent'
+          recommendation: 'Update business name and phone format to match primary listing'
         },
         {
-          id: '3',
-          name: 'Hotfrog AU',
-          businessName: 'Royal Plumbing',
+          source: 'Hotfrog AU',
+          listingUrl: 'https://www.hotfrog.com.au/company/royal-plumbing-melbourne',
+          name: 'Royal Plumbing',
           address: '123 Queen St Melbourne 3000',
           phone: '(03) 9123 4567',
-          consistency: 67,
+          status: 'mismatch',
+          consistencyPct: 67,
+          issues: ['Address format differs'],
+          duplicate: false,
           opportunityScore: 0.58,
-          status: 'inconsistent'
+          recommendation: 'Update address to include full postcode format'
         },
         {
-          id: '4',
-          name: 'AussieWeb',
-          businessName: 'Royal',
+          source: 'AussieWeb',
+          listingUrl: 'https://www.aussiebusiness.com.au/melbourne-vic/royal',
+          name: 'Royal',
           address: 'Melbourne VIC',
           phone: '',
-          consistency: 0,
+          status: 'missing',
+          consistencyPct: 0,
+          issues: ['Business name incomplete', 'Phone number missing', 'Address incomplete'],
+          duplicate: false,
           opportunityScore: 0.64,
-          status: 'incomplete'
+          recommendation: 'Complete all business information to improve local SEO'
         }
       ]
     }
@@ -303,31 +315,37 @@ router.get('/citations/audit', async (req: Request, res: Response) => {
 router.get('/reviews', async (req: Request, res: Response) => {
   try {
     const mockReviews = {
-      average_rating: 4.6,
-      review_count: 184,
+      tenantId: 'tenant-001',
+      ratingAvg: 4.6,
+      reviewCount: 184,
       reviews: [
         {
           id: '1',
-          author: 'Nina Patel',
+          reviewer: 'Nina Patel',
           rating: 5,
-          text: 'Excellent service, highly recommended!',
-          date: '2025-11-10'
+          comment: 'Excellent service, highly recommended!',
+          publishedAt: '2025-11-10T10:30:00Z',
+          source: 'GBP'
         },
         {
           id: '2',
-          author: 'Dylan Harper',
+          reviewer: 'Dylan Harper',
           rating: 4,
-          text: 'Good work, arrived on time',
-          date: '2025-11-08'
+          comment: 'Good work, arrived on time',
+          publishedAt: '2025-11-08T14:15:00Z',
+          source: 'GBP'
         },
         {
           id: '3',
-          author: 'Amelia Kaur',
+          reviewer: 'Amelia Kaur',
           rating: 5,
-          text: 'Professional team, fixed the issue quickly',
-          date: '2025-11-05'
+          comment: 'Professional team, fixed the issue quickly',
+          publishedAt: '2025-11-05T09:45:00Z',
+          source: 'GBP'
         }
-      ]
+      ],
+      sandbox: false,
+      fetchedAt: new Date().toISOString()
     }
 
     res.json(mockReviews)

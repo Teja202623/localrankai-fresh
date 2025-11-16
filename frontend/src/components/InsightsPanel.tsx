@@ -9,11 +9,11 @@ interface InsightsPanelProps {
 const getUrgencyColor = (urgency?: string) => {
   switch (urgency) {
     case 'critical':
-      return 'bg-red-50 border-red-200 text-red-900';
+      return 'bg-error-50 border-error-200 text-error-900';
     case 'high':
-      return 'bg-orange-50 border-orange-200 text-orange-900';
+      return 'bg-warning-50 border-warning-200 text-warning-900';
     case 'medium':
-      return 'bg-amber-50 border-amber-200 text-amber-900';
+      return 'bg-warning-50 border-warning-200 text-warning-900';
     default:
       return 'bg-blue-50 border-blue-200 text-blue-900';
   }
@@ -22,11 +22,11 @@ const getUrgencyColor = (urgency?: string) => {
 const getUrgencyBadgeColor = (urgency?: string) => {
   switch (urgency) {
     case 'critical':
-      return 'bg-red-100 text-red-800 border-red-300';
+      return 'bg-error-100 text-error-800 border-error-300';
     case 'high':
-      return 'bg-orange-100 text-orange-800 border-orange-300';
+      return 'bg-warning-100 text-warning-800 border-warning-300';
     case 'medium':
-      return 'bg-amber-100 text-amber-800 border-amber-300';
+      return 'bg-warning-100 text-warning-800 border-warning-300';
     default:
       return 'bg-blue-100 text-blue-800 border-blue-300';
   }

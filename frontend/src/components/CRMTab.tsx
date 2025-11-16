@@ -59,14 +59,14 @@ const STAGE_LABELS: Record<string, string> = {
 };
 
 const STAGE_COLORS: Record<string, string> = {
-  new: "bg-gray-100",
+  new: "bg-slate-100",
   contacted: "bg-blue-100",
   replied: "bg-purple-100",
   scheduled: "bg-indigo-100",
   called: "bg-cyan-100",
-  proposal: "bg-amber-100",
-  closed_won: "bg-green-100",
-  closed_lost: "bg-red-100",
+  proposal: "bg-warning-100",
+  closed_won: "bg-success-100",
+  closed_lost: "bg-error-100",
 };
 
 export const CRMTab = ({ isActive }: CRMTabProps) => {
@@ -120,18 +120,18 @@ export const CRMTab = ({ isActive }: CRMTabProps) => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">CRM Dashboard</h1>
-        <p className="text-gray-600 mt-1">Real-time sales pipeline and email campaign tracking</p>
+        <h1 className="text-3xl font-bold text-slate-900">CRM Dashboard</h1>
+        <p className="text-slate-600 mt-1">Real-time sales pipeline and email campaign tracking</p>
       </div>
 
       {/* View Selector - Always Visible */}
-      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
         <button
           onClick={() => setActiveView("dashboard")}
           className={`px-6 py-3 font-medium border-b-2 transition whitespace-nowrap ${
             activeView === "dashboard"
-              ? "border-brand text-brand"
-              : "border-transparent text-gray-600 hover:text-gray-900"
+              ? "border-primary-600 text-primary-600"
+              : "border-transparent text-slate-600 hover:text-slate-900"
           }`}
         >
           Dashboard
@@ -140,8 +140,8 @@ export const CRMTab = ({ isActive }: CRMTabProps) => {
           onClick={() => setActiveView("pipeline")}
           className={`px-6 py-3 font-medium border-b-2 transition whitespace-nowrap ${
             activeView === "pipeline"
-              ? "border-brand text-brand"
-              : "border-transparent text-gray-600 hover:text-gray-900"
+              ? "border-primary-600 text-primary-600"
+              : "border-transparent text-slate-600 hover:text-slate-900"
           }`}
         >
           Pipeline
@@ -150,8 +150,8 @@ export const CRMTab = ({ isActive }: CRMTabProps) => {
           onClick={() => setActiveView("weekly")}
           className={`px-6 py-3 font-medium border-b-2 transition whitespace-nowrap ${
             activeView === "weekly"
-              ? "border-brand text-brand"
-              : "border-transparent text-gray-600 hover:text-gray-900"
+              ? "border-primary-600 text-primary-600"
+              : "border-transparent text-slate-600 hover:text-slate-900"
           }`}
         >
           Weekly Report
@@ -160,8 +160,8 @@ export const CRMTab = ({ isActive }: CRMTabProps) => {
           onClick={() => setActiveView("leads")}
           className={`px-6 py-3 font-medium border-b-2 transition whitespace-nowrap ${
             activeView === "leads"
-              ? "border-brand text-brand"
-              : "border-transparent text-gray-600 hover:text-gray-900"
+              ? "border-primary-600 text-primary-600"
+              : "border-transparent text-slate-600 hover:text-slate-900"
           }`}
         >
           All Leads
@@ -170,8 +170,8 @@ export const CRMTab = ({ isActive }: CRMTabProps) => {
           onClick={() => setActiveView("companies")}
           className={`px-6 py-3 font-medium border-b-2 transition whitespace-nowrap ${
             activeView === "companies"
-              ? "border-brand text-brand"
-              : "border-transparent text-gray-600 hover:text-gray-900"
+              ? "border-primary-600 text-primary-600"
+              : "border-transparent text-slate-600 hover:text-slate-900"
           }`}
         >
           Companies
@@ -180,18 +180,18 @@ export const CRMTab = ({ isActive }: CRMTabProps) => {
 
       {loading ? (
         <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
         </div>
       ) : error ? (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-red-800">
+        <div className="bg-error-50 border border-error-200 rounded-lg p-6 text-error-800">
           <h3 className="font-bold mb-2">⚠️ Error Loading CRM Data</h3>
           <p className="text-sm mb-4">{error}</p>
-          <p className="text-xs text-gray-600">
+          <p className="text-xs text-slate-600">
             Check that the backend API is running and the database has data.
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
+            className="mt-4 px-4 py-2 bg-error-600 text-white rounded-lg hover:bg-error-700 text-sm"
           >
             Retry
           </button>
@@ -205,7 +205,7 @@ export const CRMTab = ({ isActive }: CRMTabProps) => {
           <code className="block bg-blue-100 p-3 rounded mt-2 text-xs mb-4">
             npm run crm:email:stats
           </code>
-          <p className="text-xs text-gray-600">
+          <p className="text-xs text-slate-600">
             Or send emails via Phase 2 to auto-populate the CRM.
           </p>
         </div>
@@ -220,7 +220,7 @@ export const CRMTab = ({ isActive }: CRMTabProps) => {
               <PipelineView pipeline={pipeline} />
             ) : (
               <div className="flex justify-center items-center h-64">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
               </div>
             )
           )}
@@ -259,7 +259,7 @@ const DashboardView = ({ metrics }: { metrics: DashboardMetrics }) => {
           value={metrics.prospects.interested}
           subtitle={`${metrics.prospects.conversionRate}% conversion`}
           icon="💬"
-          color="bg-green-50 border-green-200"
+          color="bg-success-50 border-success-200"
         />
 
         {/* Closed Won Card */}
@@ -268,7 +268,7 @@ const DashboardView = ({ metrics }: { metrics: DashboardMetrics }) => {
           value={metrics.customers.total}
           subtitle={`$${metrics.customers.monthlyRevenue.toFixed(0)}/mo`}
           icon="💰"
-          color="bg-amber-50 border-amber-200"
+          color="bg-warning-50 border-warning-200"
         />
 
         {/* Email Stats Card */}
@@ -282,8 +282,8 @@ const DashboardView = ({ metrics }: { metrics: DashboardMetrics }) => {
       </div>
 
       {/* Email Campaign Details */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">📧 Email Campaigns</h2>
+      <div className="bg-white border border-slate-200 rounded-lg p-6">
+        <h2 className="text-xl font-bold text-slate-900 mb-4">📧 Email Campaigns</h2>
         <div className="space-y-3">
           <StatRow label="Total Sent" value={metrics.emails.sent} />
           <StatRow label="Opened" value={`${metrics.emails.opened} (${metrics.emails.openRate}%)`} />
@@ -293,8 +293,8 @@ const DashboardView = ({ metrics }: { metrics: DashboardMetrics }) => {
       </div>
 
       {/* Email Performance Targets */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-6">🎯 Email Performance vs Targets</h2>
+      <div className="bg-white border border-slate-200 rounded-lg p-6">
+        <h2 className="text-xl font-bold text-slate-900 mb-6">🎯 Email Performance vs Targets</h2>
         <div className="space-y-6">
           {/* Open Rate */}
           <PerformanceMetric
@@ -340,8 +340,8 @@ const DashboardView = ({ metrics }: { metrics: DashboardMetrics }) => {
       </div>
 
       {/* Call Activity Details */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">📞 Call Activity</h2>
+      <div className="bg-white border border-slate-200 rounded-lg p-6">
+        <h2 className="text-xl font-bold text-slate-900 mb-4">📞 Call Activity</h2>
         <div className="space-y-3">
           <StatRow label="Scheduled" value={metrics.calls.scheduled} />
           <StatRow label="Completed" value={metrics.calls.completed} />
@@ -353,8 +353,8 @@ const DashboardView = ({ metrics }: { metrics: DashboardMetrics }) => {
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">⚡ Quick Actions</h2>
+      <div className="bg-white border border-slate-200 rounded-lg p-6">
+        <h2 className="text-xl font-bold text-slate-900 mb-4">⚡ Quick Actions</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <QuickActionButton label="Schedule Call" icon="📅" />
           <QuickActionButton label="View Emails" icon="📬" />
@@ -371,8 +371,8 @@ const PipelineView = ({ pipeline }: { pipeline: PipelineData }) => {
   return (
     <div className="space-y-6">
       {/* Pipeline Overview */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-6">Sales Pipeline</h2>
+      <div className="bg-white border border-slate-200 rounded-lg p-6">
+        <h2 className="text-xl font-bold text-slate-900 mb-6">Sales Pipeline</h2>
 
         <div className="space-y-4">
           {PIPELINE_STAGES.map(stage => {
@@ -383,18 +383,18 @@ const PipelineView = ({ pipeline }: { pipeline: PipelineData }) => {
             return (
               <div key={stage} className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <label className="font-medium text-gray-700">{STAGE_LABELS[stage]}</label>
-                  <span className="text-sm font-semibold text-gray-600">
+                  <label className="font-medium text-slate-700">{STAGE_LABELS[stage]}</label>
+                  <span className="text-sm font-semibold text-slate-600">
                     {count} ({percentage}%)
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-3">
+                <div className="w-full bg-slate-200 rounded-full h-3">
                   <div
                     className={`h-3 rounded-full transition-all ${
                       stage === "closed_won"
-                        ? "bg-green-500"
+                        ? "bg-success-500"
                         : stage === "closed_lost"
-                          ? "bg-red-500"
+                          ? "bg-error-500"
                           : "bg-blue-500"
                     }`}
                     style={{ width: `${barWidth}%` }}
@@ -406,22 +406,22 @@ const PipelineView = ({ pipeline }: { pipeline: PipelineData }) => {
         </div>
 
         {/* Summary */}
-        <div className="mt-6 pt-6 border-t border-gray-200">
+        <div className="mt-6 pt-6 border-t border-slate-200">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-sm text-gray-600">Total Prospects</p>
-              <p className="text-2xl font-bold text-gray-900">{pipeline.total}</p>
+              <p className="text-sm text-slate-600">Total Prospects</p>
+              <p className="text-2xl font-bold text-slate-900">{pipeline.total}</p>
             </div>
             <div>
-              <p className="text-sm text-gray-600">Conversion Rate</p>
-              <p className="text-2xl font-bold text-green-600">{pipeline.conversionRate}%</p>
+              <p className="text-sm text-slate-600">Conversion Rate</p>
+              <p className="text-2xl font-bold text-success-600">{pipeline.conversionRate}%</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Pipeline Funnel Visualization */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
+      <div className="bg-white border border-slate-200 rounded-lg p-6">
         <PipelineFunnel
           stages={PIPELINE_STAGES.map(stage => {
             const tailwindColorMap: Record<string, string> = {
@@ -470,20 +470,20 @@ const WeeklyReportView = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
       </div>
     );
   }
 
   if (!weeklyData) {
-    return <div className="text-center text-gray-500">Failed to load weekly report</div>;
+    return <div className="text-center text-slate-500">Failed to load weekly report</div>;
   }
 
   return (
     <div className="space-y-6">
       {/* Email Summary */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">📧 Email Performance</h2>
+      <div className="bg-white border border-slate-200 rounded-lg p-6">
+        <h2 className="text-xl font-bold text-slate-900 mb-4">📧 Email Performance</h2>
         <div className="space-y-3">
           <StatRow label="Sent" value={weeklyData.emails.sent} />
           <StatRow label="Opened" value={`${weeklyData.emails.opened} (${weeklyData.emails.openRate}%)`} />
@@ -492,8 +492,8 @@ const WeeklyReportView = () => {
       </div>
 
       {/* Weekly Email Performance Targets */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-6">🎯 Weekly Performance vs Targets</h2>
+      <div className="bg-white border border-slate-200 rounded-lg p-6">
+        <h2 className="text-xl font-bold text-slate-900 mb-6">🎯 Weekly Performance vs Targets</h2>
         <div className="space-y-6">
           {/* Open Rate */}
           <PerformanceMetric
@@ -539,8 +539,8 @@ const WeeklyReportView = () => {
       </div>
 
       {/* Call Summary */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">📞 Call Activity</h2>
+      <div className="bg-white border border-slate-200 rounded-lg p-6">
+        <h2 className="text-xl font-bold text-slate-900 mb-4">📞 Call Activity</h2>
         <div className="space-y-3">
           <StatRow label="Scheduled" value={weeklyData.calls.scheduled} />
           <StatRow label="Completed" value={weeklyData.calls.completed} />
@@ -548,8 +548,8 @@ const WeeklyReportView = () => {
       </div>
 
       {/* Revenue Summary */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">💰 Revenue</h2>
+      <div className="bg-white border border-slate-200 rounded-lg p-6">
+        <h2 className="text-xl font-bold text-slate-900 mb-4">💰 Revenue</h2>
         <div className="space-y-3">
           <StatRow label="New Customers" value={weeklyData.customers.new} />
           <StatRow label="Weekly Revenue" value={`$${weeklyData.customers.revenue.toFixed(2)}`} />
@@ -558,12 +558,12 @@ const WeeklyReportView = () => {
 
       {/* Recent Status Updates */}
       {weeklyData.recentStatusUpdates && weeklyData.recentStatusUpdates.length > 0 && (
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">🔄 Recent Updates</h2>
+        <div className="bg-white border border-slate-200 rounded-lg p-6">
+          <h2 className="text-xl font-bold text-slate-900 mb-4">🔄 Recent Updates</h2>
           <div className="space-y-2">
             {weeklyData.recentStatusUpdates.slice(0, 5).map((update: any, idx: number) => (
-              <div key={idx} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
-                <span className="text-gray-700">{update.name}</span>
+              <div key={idx} className="flex justify-between items-center py-2 border-b border-slate-100 last:border-0">
+                <span className="text-slate-700">{update.name}</span>
                 <span className="text-sm bg-blue-100 text-blue-800 px-3 py-1 rounded-full">
                   {STAGE_LABELS[update.salesStatus] || update.salesStatus}
                 </span>

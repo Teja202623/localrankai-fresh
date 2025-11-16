@@ -400,6 +400,26 @@ body {
   }
 }
 
+@keyframes shimmer {
+  -100% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* ===== Tab Styling ===== */
 .tab {
   opacity: 0;
@@ -656,6 +676,84 @@ textarea {
 .geo-grid-cell:hover {
   transform: translateY(-1px);
   box-shadow: 0 12px 24px rgba(28, 54, 90, 0.16);
+}
+
+/* ===== Button Focus States ===== */
+button:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+button:active,
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* ===== Skeleton Loader Styling ===== */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-light) 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    var(--color-bg-light) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+  border-radius: var(--radius-base);
+}
+
+.skeleton-bar {
+  height: 12px;
+  border-radius: 4px;
+}
+
+.skeleton-title {
+  height: 20px;
+  width: 60%;
+  border-radius: 4px;
+}
+
+.skeleton-text {
+  height: 16px;
+  border-radius: 4px;
+}
+
+.skeleton-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+/* ===== Accessibility - Reduced Motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== Link Focus States ===== */
+a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ===== Transition Utilities ===== */
+.transition-colors {
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.transition-all {
+  transition: all var(--transition-fast);
+}
+
+.transition-smooth {
+  transition: all var(--transition-base);
 }
 
 .geo-grid-cell--green {

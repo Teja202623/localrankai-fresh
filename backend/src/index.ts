@@ -38,6 +38,7 @@ import keywordsRouter from './routes/keywords.js';
 import rankingsRouter from './routes/rankings.js';
 import geoGridsRouter from './routes/geoGrids.js';
 import competitorRankingsRouter from './routes/competitorRankings.js';
+import rankingTrackerRouter from './routes/rankingTracker.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -74,6 +75,7 @@ app.use('/api/keywords', keywordsRouter);
 app.use('/api/rankings', rankingsRouter);
 app.use('/api/geo-grids', geoGridsRouter);
 app.use('/api/competitor-rankings', competitorRankingsRouter);
+app.use('/api/ranking-tracker', rankingTrackerRouter);
 
 // Start server
 app.listen(PORT, () => {

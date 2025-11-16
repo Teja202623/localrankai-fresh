@@ -71,14 +71,37 @@ describe('CompanyService', () => {
 
   describe('updateCompany', () => {
     it('should update a company', async () => {
-      const updateData = { name: 'Updated Company' };
-      const mockUpdatedCompany = { id: '1', ...updateData };
+      const updateData = { website: 'newwebsite.com' }; // Don't change name to avoid duplicate check
+      const mockUpdatedCompany = { id: '1', name: 'Company A', ...updateData };
+      const mockExistingCompany = { id: '1', name: 'Company A', website: 'old.com' };
 
+      // Mock findUnique for existence check - set up to handle multiple calls
+      let callCount = 0;
+      vi.mocked(prisma.company.findUnique).mockImplementation(async () => {
+        callCount++;
+        if (callCount === 1) {
+          // First call: check if company exists
+          return mockExistingCompany as any;
+        }
+        // Subsequent calls: name uniqueness check (should not find another company with new name)
+        return null as any;
+      });
+      // Mock update call
       vi.mocked(prisma.company.update).mockResolvedValue(mockUpdatedCompany as any);
 
       const result = await CompanyService.updateCompany('1', updateData as any);
 
       expect(result).toEqual(mockUpdatedCompany);
+    });
+
+    it('should throw error if company not found', async () => {
+      const updateData = { website: 'newwebsite.com' };
+
+      vi.mocked(prisma.company.findUnique).mockResolvedValue(null);
+
+      await expect(
+        CompanyService.updateCompany('nonexistent', updateData as any)
+      ).rejects.toThrow('Company with ID nonexistent not found');
     });
   });
 
@@ -86,12 +109,23 @@ describe('CompanyService', () => {
     it('should delete a company', async () => {
       const mockCompany = { id: '1', name: 'Company A' };
 
+      // Mock findUnique for existence check
+      vi.mocked(prisma.company.findUnique).mockResolvedValue(mockCompany as any);
+      // Mock delete call
       vi.mocked(prisma.company.delete).mockResolvedValue(mockCompany as any);
 
       const result = await CompanyService.deleteCompany('1');
 
       expect(result).toEqual(mockCompany);
       expect(prisma.company.delete).toHaveBeenCalledWith({ where: { id: '1' } });
+    });
+
+    it('should throw error if company not found', async () => {
+      vi.mocked(prisma.company.findUnique).mockResolvedValue(null);
+
+      await expect(
+        CompanyService.deleteCompany('nonexistent')
+      ).rejects.toThrow('Company with ID nonexistent not found');
     });
   });
 });

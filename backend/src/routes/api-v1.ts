@@ -41,30 +41,83 @@ router.get('/rankings', async (req: Request, res: Response) => {
 
 /**
  * GET /api/v1/rankings/grid
- * Get geo-grid ranking data
- * Query params: prospectId, keyword
+ * Get geo-grid ranking data with proper GeoGridCell structure
+ * Query params: keyword, center_lat, center_lng, grid_size, radius_km, device, target_name, target_place_id
  */
 router.get('/rankings/grid', async (req: Request, res: Response) => {
   try {
-    const { prospectId, keyword } = req.query
+    const {
+      keyword = 'plumber werribee',
+      center_lat = -37.905,
+      center_lng = 144.661,
+      grid_size = 3,
+      radius_km = 5,
+      device = 'desktop',
+      target_name = 'Royal Plumbing',
+      target_place_id,
+      tenantId = 'demo-tenant'
+    } = req.query;
 
-    // Mock geo-grid data
-    const mockGridData = {
-      prospectId,
-      keyword,
-      grid: [
-        { location: '3000', rank: 10, visibility: 85 },
-        { location: '3001', rank: 15, visibility: 70 },
-        { location: '3002', rank: 12, visibility: 75 },
-        { location: '3003', rank: 20, visibility: 55 },
-        { location: '3004', rank: 8, visibility: 90 }
-      ]
+    // Generate grid cells with proper structure
+    const gridSize = parseInt(grid_size as string) || 3;
+    const centerLat = parseFloat(center_lat as string) || -37.905;
+    const centerLng = parseFloat(center_lng as string) || 144.661;
+    const radiusKm = parseFloat(radius_km as string) || 5;
+
+    // Calculate lat/lng step based on radius (rough approximation: 1 degree ≈ 111 km)
+    const latStep = (radiusKm / 111) / gridSize;
+    const lngStep = (radiusKm / (111 * Math.cos((centerLat * Math.PI) / 180))) / gridSize;
+
+    const grid = [];
+    let cellId = 0;
+
+    for (let row = 0; row < gridSize; row++) {
+      for (let col = 0; col < gridSize; col++) {
+        // Calculate position in grid
+        const offsetLat = (row - Math.floor(gridSize / 2)) * latStep;
+        const offsetLng = (col - Math.floor(gridSize / 2)) * lngStep;
+
+        const cellLat = centerLat + offsetLat;
+        const cellLng = centerLng + offsetLng;
+
+        // Generate mock ranking data
+        const isTargetFound = Math.random() > 0.4; // 60% chance to find target
+        const rank = isTargetFound ? Math.floor(Math.random() * 25) + 1 : null;
+
+        grid.push({
+          row,
+          col,
+          lat: cellLat,
+          lng: cellLng,
+          rank,
+          targetFound: isTargetFound,
+          topTitle: !isTargetFound ? 'Top Competitor' : undefined,
+          topRank: !isTargetFound ? Math.floor(Math.random() * 10) + 1 : undefined,
+          items: []
+        });
+
+        cellId++;
+      }
     }
 
-    res.json(mockGridData)
+    const response = {
+      tenantId,
+      keyword,
+      targetName: target_name,
+      targetPlaceId: target_place_id || undefined,
+      gridSize,
+      radiusKm,
+      device,
+      centerLat,
+      centerLng,
+      grid,
+      createdAt: new Date().toISOString()
+    };
+
+    res.json(response);
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error'
-    res.status(500).json({ error: message })
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    res.status(500).json({ error: message });
   }
 })
 

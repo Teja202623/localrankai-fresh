@@ -298,39 +298,30 @@ function App() {
   const dismissCampaignMessage = () => setCampaignMessage(null);
 
   const handleInsightCTAClick = (action: string, insightTitle: string) => {
-    console.log('Insight CTA clicked:', { action, insightTitle });
     // Route to appropriate page based on action
     switch (action) {
       case 'create-optimization-plan':
-        console.log('Creating optimization plan for:', insightTitle);
         // TODO: Navigate to optimization plan creation page
         break;
       case 'view-ranking-analysis':
-        console.log('Viewing ranking analysis for:', insightTitle);
         // TODO: Navigate to ranking analysis page
         break;
       case 'view-competitor-analysis':
-        console.log('Viewing competitor analysis for:', insightTitle);
         // TODO: Navigate to competitor analysis page
         break;
       case 'claim-territory':
       case 'defend-position':
       case 'expand-dominance':
-        console.log('Geo-grid insight action:', { action, insightTitle });
         // These are handled by geography-specific insights
         break;
       case 'view-opportunity-map':
-        console.log('Viewing opportunity map');
         // TODO: Navigate to opportunity map
         break;
-      default:
-        console.log('Unknown CTA action:', action);
     }
   };
 
   const handleRegenerateInsightsFromGeoGrid = async () => {
     if (!geoGridData) {
-      console.log('No geo-grid data available to regenerate insights');
       return;
     }
     try {
@@ -338,7 +329,6 @@ function App() {
         gridData: geoGridData,
         targetBusinessName: gridParams.target_name,
       });
-      console.log('Successfully regenerated insights from geo-grid data');
     } catch (error) {
       console.error('Error regenerating insights from geo-grid:', error);
     }
@@ -1554,18 +1544,6 @@ const aggregateBusinessList = (cells: GeoGridCell[], totalCells: number = 25): B
       const rankB = b.bestRank ?? Number.POSITIVE_INFINITY;
       return rankA - rankB;
     });
-
-  // Debug logging
-  if (result.length > 0) {
-    console.log('[Aggregation Debug] Total cells:', totalCells, 'Unique businesses:', result.length);
-    console.log('[Aggregation Debug] Sorted businesses:', result.map(b => ({
-      title: b.title,
-      top3Count: b.top3Count,
-      gridHealth: ((b.top3Count / totalCells) * 100).toFixed(1) + '%',
-      bestRank: b.bestRank,
-      avgRank: b.avgRank,
-    })));
-  }
 
   return result;
 };

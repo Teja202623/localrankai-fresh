@@ -65,8 +65,6 @@ const calculateRankingsFromGridResponse = (
 const fetchClientBusinessRankings = async (
   params: ClientBusinessRankingsParams
 ): Promise<ClientBusinessRankings> => {
-  console.log("[useClientBusinessRankings] Fetching with params:", params);
-
   const response = await apiClient.get<GeoGridResponse>("/api/v1/rankings/grid", {
     params: {
       keyword: params.keyword,
@@ -79,11 +77,7 @@ const fetchClientBusinessRankings = async (
     },
   });
 
-  console.log("[useClientBusinessRankings] API Response:", response.data);
-
   const rankings = calculateRankingsFromGridResponse(response.data);
-
-  console.log("[useClientBusinessRankings] Calculated rankings:", rankings);
 
   return rankings;
 };

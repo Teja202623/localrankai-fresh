@@ -1,5 +1,5 @@
 import { prisma } from '../lib/prisma.js';
-import type { Prospect } from '../generated/prisma/models/index.js';
+import { type Prospect } from '../generated/prisma/client.js';
 
 export interface CreateProspectInput {
   name: string;

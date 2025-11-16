@@ -103,6 +103,10 @@ model Prospect {
   emailActivities   EmailActivity[]
   callActivities    CallActivity[]
   tasks             Task[]
+  keywords          Keyword[]
+  rankingHistory    RankingHistory[]
+  geoGrids          GeoGrid[]
+  competitorRankings CompetitorRanking[]
 
   // Metadata
   createdAt         DateTime    @default(now())
@@ -374,4 +378,130 @@ model Insight {
 
   @@index([tenantId])
   @@map("insights")
+}
+
+// ============================================================================
+// RANKINGS & SEO
+// ============================================================================
+
+/// Keyword model - Keywords being tracked for a prospect
+model Keyword {
+  id                String      @id @default(cuid())
+
+  // Association
+  prospectId        String
+  prospect          Prospect    @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  // Keyword details
+  keyword           String
+  searchVolume      Int?        // Monthly search volume
+  difficulty        Float?      // Keyword difficulty (0-100)
+  intent            String?     // commercial, informational, transactional, navigational
+
+  // Current ranking
+  currentRank       Int?        // Current position (#1-100+)
+  currentUrl        String?     // URL currently ranking
+  trafficsEstimate  Float?      // Estimated monthly traffic
+
+  // Historical tracking
+  rankHistory       String?     // JSON array of {date, rank}
+  trackingStarted   DateTime    @default(now())
+
+  // Metadata
+  lastChecked       DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([prospectId])
+  @@index([keyword])
+  @@map("keywords")
+}
+
+/// RankingHistory model - Historical ranking data for reporting
+model RankingHistory {
+  id                String      @id @default(cuid())
+
+  // Association
+  prospectId        String
+  prospect          Prospect    @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  // Ranking snapshot
+  date              DateTime    @default(now())
+  totalKeywords     Int         // Total keywords being tracked
+  top10Count        Int         @default(0)      // Keywords in top 10
+  top20Count        Int         @default(0)      // Keywords in top 20
+  top50Count        Int         @default(0)      // Keywords in top 50
+  top100Count       Int         @default(0)      // Keywords in top 100
+  avgRank           Float?      // Average ranking position
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+
+  @@index([prospectId])
+  @@index([date])
+  @@map("ranking_history")
+}
+
+/// GeoGrid model - Geographic grid health and rankings
+model GeoGrid {
+  id                String      @id @default(cuid())
+
+  // Association
+  prospectId        String
+  prospect          Prospect    @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  // Location data
+  latitude          Float
+  longitude         Float
+  radius            Int?        // Search radius in miles/km
+
+  // Grid metrics
+  gridHealth        Float       // 0-100 percentage
+  coverage          Float?      // % of grid covered
+  competitorsCount  Int?        // Number of competitors in grid
+  marketShare       Float?      // Estimated market share %
+
+  // Rankings in grid
+  localRankings     String?     // JSON array of local rankings
+  competitorData    String?     // JSON competitor positions
+
+  // Metadata
+  lastUpdated       DateTime    @default(now())
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([prospectId])
+  @@index([latitude, longitude])
+  @@map("geo_grids")
+}
+
+/// CompetitorRanking model - Track competitor rankings for comparison
+model CompetitorRanking {
+  id                String      @id @default(cuid())
+
+  // Association
+  prospectId        String
+  prospect          Prospect    @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  // Competitor info
+  competitorName    String
+  competitorUrl     String
+
+  // Keyword rankings comparison
+  keywordComparison String?     // JSON array comparing rankings
+  winningKeywords   String?     // JSON array - keywords where we rank better
+  losingKeywords    String?     // JSON array - keywords where they rank better
+
+  // Metrics
+  avgRankDiff       Float?      // Average position difference (positive = we're better)
+  commonKeywords    Int?        // Keywords competing on
+
+  // Metadata
+  lastAnalyzed      DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([prospectId])
+  @@index([competitorName])
+  @@map("competitor_rankings")
 }

@@ -34,6 +34,10 @@ if (fs.existsSync(envPath)) {
 // Now import routes
 import prospectsRouter from './routes/prospects.js';
 import companiesRouter from './routes/companies.js';
+import keywordsRouter from './routes/keywords.js';
+import rankingsRouter from './routes/rankings.js';
+import geoGridsRouter from './routes/geoGrids.js';
+import competitorRankingsRouter from './routes/competitorRankings.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -66,6 +70,10 @@ app.get('/', (req: Request, res: Response) => {
 // API Routes
 app.use('/api/companies', companiesRouter);
 app.use('/api/prospects', prospectsRouter);
+app.use('/api/keywords', keywordsRouter);
+app.use('/api/rankings', rankingsRouter);
+app.use('/api/geo-grids', geoGridsRouter);
+app.use('/api/competitor-rankings', competitorRankingsRouter);
 
 // Start server
 app.listen(PORT, () => {

@@ -312,5 +312,40 @@ export class DataForSEOService {
   }
 }
 
-// Export singleton instance
-export const dataForSEOService = new DataForSEOService()
+// Lazy-loaded singleton instance (to ensure .env is loaded first)
+let instance: DataForSEOService | null = null
+
+export function getDataForSEOService(): DataForSEOService {
+  if (!instance) {
+    instance = new DataForSEOService()
+  }
+  return instance
+}
+
+// Direct export for backward compatibility
+export const dataForSEOService = {
+  get isConfigured() {
+    return getDataForSEOService().isConfigured()
+  },
+  async getGoogleSerp(keyword: string, location?: string) {
+    return getDataForSEOService().getGoogleSerp(keyword, location)
+  },
+  async getMultipleKeywordsSerp(keywords: string[], location?: string) {
+    return getDataForSEOService().getMultipleKeywordsSerp(keywords, location)
+  },
+  findRankingPosition(serpData: DataForSEOKeywordData[], targetUrl: string) {
+    return getDataForSEOService().findRankingPosition(serpData, targetUrl)
+  },
+  findAllRankingsForDomain(serpData: DataForSEOKeywordData[], domain: string) {
+    return getDataForSEOService().findAllRankingsForDomain(serpData, domain)
+  },
+  getLocalPackResults(serpData: DataForSEOKeywordData[]) {
+    return getDataForSEOService().getLocalPackResults(serpData)
+  },
+  async getCompetitorRankings(keyword: string, location?: string) {
+    return getDataForSEOService().getCompetitorRankings(keyword, location)
+  },
+  async healthCheck() {
+    return getDataForSEOService().healthCheck()
+  }
+} as any

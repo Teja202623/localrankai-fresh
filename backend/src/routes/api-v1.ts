@@ -129,6 +129,40 @@ router.post('/insights/regenerate', async (req: Request, res: Response) => {
 })
 
 /**
+ * GET /api/v1/insights/business-summary
+ * Get AI business summary insights
+ */
+router.get('/insights/business-summary', async (req: Request, res: Response) => {
+  try {
+    const mockSummary = {
+      businessName: 'Royal Plumbing',
+      overallHealth: 85,
+      performanceScore: 4.5,
+      trends: {
+        rankings: 'stable',
+        visibility: 'improving',
+        reputation: 'excellent'
+      },
+      keyMetrics: {
+        topKeyword: { keyword: 'plumbing services', rank: 12 },
+        improvementAreas: ['Local citations', 'Review response time'],
+        strengths: ['High review rating', 'Consistent business info']
+      },
+      recommendedActions: [
+        'Increase local citation consistency',
+        'Respond to reviews within 24 hours',
+        'Publish fresh content monthly'
+      ]
+    }
+
+    res.json(mockSummary)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error'
+    res.status(500).json({ error: message })
+  }
+})
+
+/**
  * POST /api/v1/insights/from-geogrid
  * Generate insights from geo-grid data
  */
@@ -369,6 +403,52 @@ router.post('/reviews/campaign', async (req: Request, res: Response) => {
       type,
       status: 'started',
       createdAt: new Date().toISOString()
+    })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error'
+    res.status(500).json({ error: message })
+  }
+})
+
+/**
+ * GET /api/v1/business/search
+ * Search for business information
+ * Query params: q (search query)
+ */
+router.get('/business/search', async (req: Request, res: Response) => {
+  try {
+    const { q } = req.query
+
+    // Mock business search results
+    const mockResults = [
+      {
+        id: '1',
+        name: 'Royal Plumbing Services',
+        category: 'Plumbing',
+        location: 'Melbourne, VIC',
+        rating: 4.6,
+        reviews: 184,
+        website: 'https://royalplumbing.example',
+        phone: '(03) 9123 4567',
+        address: '123 Queen St, Melbourne VIC 3000'
+      },
+      {
+        id: '2',
+        name: 'Royal Plumbing & Heating',
+        category: 'Plumbing & HVAC',
+        location: 'Melbourne, VIC',
+        rating: 4.3,
+        reviews: 92,
+        website: 'https://royalplumbingheating.example',
+        phone: '(03) 9456 7890',
+        address: '456 Market St, Melbourne VIC 3000'
+      }
+    ]
+
+    res.json({
+      query: q,
+      results: mockResults,
+      total: 2
     })
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error'

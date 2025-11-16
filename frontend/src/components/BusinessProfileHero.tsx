@@ -81,20 +81,20 @@ export const BusinessProfileHero = ({
   };
 
   return (
-    <div className="sticky top-0 z-30 bg-white border-b border-p-border">
-      <div className={`card m-0 rounded-none p-6 space-y-4 border-b border-p-border ${getScoreBgColor(gmbScore)}`}>
+    <div className="sticky top-0 z-30 bg-white border-b border-slate-200">
+      <div className={`card m-0 rounded-none p-6 space-y-4 border-b border-slate-200 ${getScoreBgColor(gmbScore)}`}>
         {/* Header with business name */}
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-semibold text-p-primary">{business.name}</h3>
-            <p className="text-xs text-p-muted">
+            <h3 className="text-base font-semibold text-slate-900">{business.name}</h3>
+            <p className="text-xs text-slate-500">
               {business.city && `${business.city}, `}
               {business.state}
             </p>
           </div>
           <div className="text-right">
             <div className={`text-3xl font-bold ${getScoreColor(gmbScore)}`}>{gmbScore}</div>
-            <div className="text-xs text-p-muted">GMB Score</div>
+            <div className="text-xs text-slate-500">GMB Score</div>
           </div>
         </div>
 
@@ -105,14 +105,14 @@ export const BusinessProfileHero = ({
             {business.rating !== undefined && business.rating > 0 ? (
               <>
                 <div className="text-lg mb-1">⭐</div>
-                <div className="text-xs font-semibold text-p-primary">{business.rating.toFixed(1)}</div>
-                <div className="text-xs text-p-muted">Rating</div>
+                <div className="text-xs font-semibold text-slate-900">{business.rating.toFixed(1)}</div>
+                <div className="text-xs text-slate-500">Rating</div>
               </>
             ) : (
               <>
                 <div className="text-lg mb-1 opacity-30">⭐</div>
                 <div className="text-xs font-semibold text-red-600">Missing</div>
-                <div className="text-xs text-p-muted">Rating</div>
+                <div className="text-xs text-slate-500">Rating</div>
               </>
             )}
           </div>
@@ -122,14 +122,14 @@ export const BusinessProfileHero = ({
             {business.reviewCount !== undefined && business.reviewCount > 0 ? (
               <>
                 <div className="text-lg mb-1">💬</div>
-                <div className="text-xs font-semibold text-p-primary">{business.reviewCount}</div>
-                <div className="text-xs text-p-muted">Reviews</div>
+                <div className="text-xs font-semibold text-slate-900">{business.reviewCount}</div>
+                <div className="text-xs text-slate-500">Reviews</div>
               </>
             ) : (
               <>
                 <div className="text-lg mb-1 opacity-30">💬</div>
                 <div className="text-xs font-semibold text-red-600">0</div>
-                <div className="text-xs text-p-muted">Reviews</div>
+                <div className="text-xs text-slate-500">Reviews</div>
               </>
             )}
           </div>
@@ -139,14 +139,14 @@ export const BusinessProfileHero = ({
             {business.photoCount !== undefined && business.photoCount > 0 ? (
               <>
                 <div className="text-lg mb-1">📸</div>
-                <div className="text-xs font-semibold text-p-primary">{business.photoCount}</div>
-                <div className="text-xs text-p-muted">Photos</div>
+                <div className="text-xs font-semibold text-slate-900">{business.photoCount}</div>
+                <div className="text-xs text-slate-500">Photos</div>
               </>
             ) : (
               <>
                 <div className="text-lg mb-1 opacity-30">📸</div>
                 <div className="text-xs font-semibold text-red-600">0</div>
-                <div className="text-xs text-p-muted">Photos</div>
+                <div className="text-xs text-slate-500">Photos</div>
               </>
             )}
           </div>
@@ -156,16 +156,16 @@ export const BusinessProfileHero = ({
             {business.businessType ? (
               <>
                 <div className="text-lg mb-1">🏪</div>
-                <div className="text-xs font-semibold text-p-primary capitalize line-clamp-2">
+                <div className="text-xs font-semibold text-slate-900 capitalize line-clamp-2">
                   {business.businessType.replace(/_/g, " ")}
                 </div>
-                <div className="text-xs text-p-muted">Type</div>
+                <div className="text-xs text-slate-500">Type</div>
               </>
             ) : (
               <>
                 <div className="text-lg mb-1 opacity-30">🏪</div>
                 <div className="text-xs font-semibold text-red-600">Missing</div>
-                <div className="text-xs text-p-muted">Type</div>
+                <div className="text-xs text-slate-500">Type</div>
               </>
             )}
           </div>
@@ -175,16 +175,16 @@ export const BusinessProfileHero = ({
             {business.currentlyOpen !== undefined ? (
               <>
                 <div className="text-lg mb-1">{business.currentlyOpen ? "🟢" : "🔴"}</div>
-                <div className="text-xs font-semibold text-p-primary">
+                <div className="text-xs font-semibold text-slate-900">
                   {business.currentlyOpen ? "Open now" : "Closed"}
                 </div>
-                <div className="text-xs text-p-muted">Status</div>
+                <div className="text-xs text-slate-500">Status</div>
               </>
             ) : (
               <>
                 <div className="text-lg mb-1 opacity-30">🕐</div>
                 <div className="text-xs font-semibold text-red-600">Missing</div>
-                <div className="text-xs text-p-muted">Hours</div>
+                <div className="text-xs text-slate-500">Hours</div>
               </>
             )}
           </div>
@@ -193,42 +193,42 @@ export const BusinessProfileHero = ({
 
       {/* Rankings section - only show when keyword is set */}
       {keyword && (
-        <div className={`card m-0 rounded-none p-6 space-y-3 border-b border-p-border ${getRankingBgColor(gridHealth)}`}>
+        <div className={`card m-0 rounded-none p-6 space-y-3 border-b border-slate-200 ${getRankingBgColor(gridHealth)}`}>
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold text-p-primary">Your Rankings for "{keyword}"</h4>
-            {isSearching && <span className="text-xs text-p-muted">Scanning...</span>}
+            <h4 className="text-sm font-semibold text-slate-900">Your Rankings for "{keyword}"</h4>
+            {isSearching && <span className="text-xs text-slate-500">Scanning...</span>}
           </div>
 
           {appearances === 0 ? (
-            <p className="text-xs text-p-muted">Run a scan to see your rankings</p>
+            <p className="text-xs text-slate-500">Run a scan to see your rankings</p>
           ) : (
             <div className="grid grid-cols-4 gap-3">
               {/* Grid Health */}
-              <div className="rounded-lg p-3 bg-white border border-p-border">
-                <div className="text-xs text-p-muted font-medium">Grid Health</div>
-                <div className="text-2xl font-bold mt-1 text-p-primary">{gridHealth}%</div>
-                <div className="text-xs text-p-muted mt-1">of cells top 3</div>
+              <div className="rounded-lg p-3 bg-white border border-slate-200">
+                <div className="text-xs text-slate-500 font-medium">Grid Health</div>
+                <div className="text-2xl font-bold mt-1 text-slate-900">{gridHealth}%</div>
+                <div className="text-xs text-slate-500 mt-1">of cells top 3</div>
               </div>
 
               {/* Best Rank */}
-              <div className="rounded-lg p-3 bg-white border border-p-border">
-                <div className="text-xs text-p-muted font-medium">Best Rank</div>
-                <div className="text-2xl font-bold mt-1 text-p-primary">{bestRank ?? "—"}</div>
-                <div className="text-xs text-p-muted mt-1">Position</div>
+              <div className="rounded-lg p-3 bg-white border border-slate-200">
+                <div className="text-xs text-slate-500 font-medium">Best Rank</div>
+                <div className="text-2xl font-bold mt-1 text-slate-900">{bestRank ?? "—"}</div>
+                <div className="text-xs text-slate-500 mt-1">Position</div>
               </div>
 
               {/* Average Rank */}
-              <div className="rounded-lg p-3 bg-white border border-p-border">
-                <div className="text-xs text-p-muted font-medium">Avg Rank</div>
-                <div className="text-2xl font-bold mt-1 text-p-primary">{avgRank ?? "—"}</div>
-                <div className="text-xs text-p-muted mt-1">Across grid</div>
+              <div className="rounded-lg p-3 bg-white border border-slate-200">
+                <div className="text-xs text-slate-500 font-medium">Avg Rank</div>
+                <div className="text-2xl font-bold mt-1 text-slate-900">{avgRank ?? "—"}</div>
+                <div className="text-xs text-slate-500 mt-1">Across grid</div>
               </div>
 
               {/* Appears in */}
-              <div className="rounded-lg p-3 bg-white border border-p-border">
-                <div className="text-xs text-p-muted font-medium">Appears in</div>
-                <div className="text-2xl font-bold mt-1 text-p-primary">{appearances}</div>
-                <div className="text-xs text-p-muted mt-1">of {totalCells} cells</div>
+              <div className="rounded-lg p-3 bg-white border border-slate-200">
+                <div className="text-xs text-slate-500 font-medium">Appears in</div>
+                <div className="text-2xl font-bold mt-1 text-slate-900">{appearances}</div>
+                <div className="text-xs text-slate-500 mt-1">of {totalCells} cells</div>
               </div>
             </div>
           )}

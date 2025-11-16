@@ -20,7 +20,7 @@ import { GMBHealthScore } from "./components/GMBHealthScore";
 import { YourRankingsCard } from "./components/YourRankingsCard";
 import { CRMTab } from "./components/CRMTab";
 
-const DEFAULT_KEYWORD = import.meta.env.VITE_DEFAULT_KEYWORD ?? "";
+const DEFAULT_KEYWORD = import.meta.env.VITE_DEFAULT_KEYWORD ?? "plumber werribee";
 const DEFAULT_LOCATION = Number(import.meta.env.VITE_DEFAULT_LOCATION ?? 2840);
 const DEFAULT_DEVICE = (import.meta.env.VITE_DEFAULT_DEVICE ?? "desktop") as RankingQueryParams["device"];
 

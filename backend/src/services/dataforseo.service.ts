@@ -324,7 +324,7 @@ export function getDataForSEOService(): DataForSEOService {
 
 // Direct export for backward compatibility
 export const dataForSEOService = {
-  get isConfigured() {
+  isConfigured() {
     return getDataForSEOService().isConfigured()
   },
   async getGoogleSerp(keyword: string, location?: string) {

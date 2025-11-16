@@ -1,0 +1,377 @@
+// LocalRankAI CRM Database Schema
+// This Prisma schema defines the core data models for the CRM system
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// CORE ENTITIES
+// ============================================================================
+
+/// Company model - Represents a business/company in the system
+model Company {
+  id                String      @id @default(cuid())
+  name              String      @unique
+  website           String?
+  industry          String?
+  employeeCount     Int?
+  revenue           Float?
+  address           String?
+  phone             String?
+  email             String?
+
+  // Relations
+  prospects         Prospect[]
+  customers         Customer[]
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([name])
+  @@map("companies")
+}
+
+/// Prospect model - Sales prospect/lead in the pipeline
+model Prospect {
+  id                String      @id @default(cuid())
+
+  // Basic info
+  name              String
+  email             String
+  phone             String?
+  trade             String?     // Plumbing, Electrical, etc.
+  website           String?
+
+  // Company relationship
+  companyId         String
+  company           Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  // Location
+  primarySuburb     String?
+  suburbs           String?     // JSON array stored as string
+
+  // SEO/Rankings
+  googleRank        Int?
+  reviewCount       Int?        @default(0)
+  rating            Float?
+
+  // Grid Health (from geo-grid analysis)
+  gridHealth        Float?      // 0-100 percentage
+  criticalGaps      String?     // JSON array
+  highPriority      String?     // JSON array
+  defendingAreas    String?     // JSON array
+
+  // Competitor Analysis
+  topCompetitor     String?
+  competitorHealth  Float?
+  revenueImpact     Float?      // Estimated revenue impact
+
+  // Content & Marketing
+  localTrends       String?     // JSON
+  uniqueOpportunity String?
+  contentThemes     String?     // JSON array
+
+  // Status tracking
+  status            String?     @default("new")  // new, contacted, interested, proposal, closed_won, closed_lost
+  salesStatus       String?     @default("new")
+  lastContactAt     DateTime?
+  nextFollowUpAt    DateTime?
+
+  // Email campaign metrics
+  emailsSentCount   Int         @default(0)
+  emailsOpenedCount Int         @default(0)
+  emailsClickedCount Int        @default(0)
+  emailsRepliedCount Int        @default(0)
+
+  // Call tracking
+  callsScheduledCount Int       @default(0)
+  callsCompletedCount Int       @default(0)
+
+  // Deal tracking
+  dealValue         Float?
+  closeDate         DateTime?
+
+  // Relations
+  emailActivities   EmailActivity[]
+  callActivities    CallActivity[]
+  tasks             Task[]
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([email])
+  @@index([companyId])
+  @@index([status])
+  @@index([salesStatus])
+  @@map("prospects")
+}
+
+/// Customer model - Closed won prospect
+model Customer {
+  id                String      @id @default(cuid())
+
+  // Basic info
+  name              String
+  email             String      @unique
+  phone             String?
+
+  // Company
+  companyId         String
+  company           Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  // Billing
+  monthlyFee        Float?
+  annualValue       Float?
+  contractStartDate DateTime?
+  contractEndDate   DateTime?
+
+  // Status
+  status            String      @default("active")  // active, paused, cancelled
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([email])
+  @@index([companyId])
+  @@map("customers")
+}
+
+// ============================================================================
+// EMAIL CAMPAIGN TRACKING
+// ============================================================================
+
+/// EmailActivity model - Tracks individual email sends and interactions
+model EmailActivity {
+  id                String      @id @default(cuid())
+
+  // Prospect relation
+  prospectId        String
+  prospect          Prospect    @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  // Email metadata
+  sendgridId        String?     @unique
+  emailType         String      // welcome, followup, offer, etc.
+  subject           String
+  body              String?
+
+  // Timestamps
+  sentAt            DateTime
+  openedAt          DateTime?
+  firstOpenedAt     DateTime?
+  clickedAt         DateTime?
+  clickCount        Int         @default(0)
+  repliedAt         DateTime?
+  replyText         String?
+
+  // Status
+  status            String      @default("sent")  // sent, opened, clicked, replied, bounced, failed
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([prospectId])
+  @@index([sendgridId])
+  @@index([status])
+  @@map("email_activities")
+}
+
+/// CallActivity model - Tracks calls and call attempts
+model CallActivity {
+  id                String      @id @default(cuid())
+
+  // Prospect relation
+  prospectId        String
+  prospect          Prospect    @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  // Call details
+  callType          String      // outbound, inbound, scheduled
+  duration          Int?        // seconds
+  notes             String?
+
+  // Timestamps
+  scheduledAt       DateTime?
+  startedAt         DateTime?
+  endedAt           DateTime?
+
+  // Status
+  status            String      @default("scheduled")  // scheduled, completed, missed, cancelled
+  outcome           String?     // interested, not_interested, callback, voicemail, etc.
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([prospectId])
+  @@index([status])
+  @@map("call_activities")
+}
+
+// ============================================================================
+// TASK MANAGEMENT
+// ============================================================================
+
+/// Task model - Action items and follow-ups
+model Task {
+  id                String      @id @default(cuid())
+
+  // Prospect relation
+  prospectId        String
+  prospect          Prospect    @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  // Task details
+  title             String
+  description       String?
+  taskType          String?     // followup, email, call, proposal, etc.
+
+  // Impact and effort (for prioritization)
+  impact            String?     @default("medium")  // low, medium, high
+  effort            String?     @default("medium")  // low, medium, high
+  priority          String?     @default("medium")  // low, medium, high
+
+  // Status
+  status            String      @default("pending")  // pending, in_progress, completed, cancelled
+
+  // Links
+  actionUrl         String?     // URL to action (email campaign, call, etc.)
+
+  // Dates
+  dueDate           DateTime?
+  completedAt       DateTime?
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([prospectId])
+  @@index([status])
+  @@map("tasks")
+}
+
+// ============================================================================
+// ANALYTICS & REPORTING
+// ============================================================================
+
+/// CitationAudit model - Tracks citation audits
+model CitationAudit {
+  id                String      @id @default(cuid())
+
+  // Prospect/Company relation
+  tenantId          String?     // Multi-tenant support
+
+  // Audit summary
+  summary           String?     // JSON summary
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([tenantId])
+  @@map("citation_audits")
+}
+
+/// Citation model - Individual business listings
+model Citation {
+  id                String      @id @default(cuid())
+
+  tenantId          String?
+
+  // Citation info
+  source            String      // Google, Yelp, etc.
+  listingUrl        String?
+  name              String
+  address           String
+  phone             String?
+
+  // Quality metrics
+  status            String?     // active, inactive, duplicate
+  consistencyPct    Float?      // 0-100
+  issues            String?     // JSON array of issues
+  duplicate         Boolean     @default(false)
+  opportunityScore  Float?      // 0-100
+
+  // Data for comparison
+  weights           String?     // JSON weights for fields
+  rawJson           String?     // Raw citation data
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([tenantId])
+  @@index([source])
+  @@map("citations")
+}
+
+/// Review model - Customer reviews aggregation
+model Review {
+  id                String      @id @default(cuid())
+
+  tenantId          String?
+
+  // Review aggregation
+  source            String      // Google, Yelp, TrustPilot, etc.
+  ratingAvg         Float?      // 1-5 stars
+  reviewCount       Int?
+
+  // Review data (JSON)
+  reviews           String?     // JSON array of review objects
+
+  // Metadata
+  fetchedAt         DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@unique([tenantId, source])
+  @@index([tenantId])
+  @@map("reviews")
+}
+
+/// Insight model - AI-generated business insights
+model Insight {
+  id                String      @id @default(cuid())
+
+  tenantId          String?
+
+  // Insight content
+  title             String
+  body              String
+  impact            String?     // high, medium, low
+
+  // Metadata about the insight
+  evidenceRefs      String?     // JSON array of evidence
+  sourceWindowStart DateTime?   // Data window analyzed
+  sourceWindowEnd   DateTime?
+
+  // AI generation details
+  promptVersion     String?
+  modelSeed         Int?
+  versionHash       String?     // Hash of input data
+
+  // Additional fields
+  rawModelJson      String?     // Full model output
+  urgency           String?     // high, medium, low
+  monetaryImpact    Float?      // Estimated impact in $
+  actionItems       String?     // JSON array
+  successRate       Float?      // Expected success %
+  successTimeframe  String?     // Expected timeframe
+  psychologicalTrigger String?  // What will motivate action
+  primaryCTA        String?     // Primary call to action
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([tenantId])
+  @@map("insights")
+}

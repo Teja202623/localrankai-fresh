@@ -1,5 +1,39 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
+import * as fs from 'fs';
+import * as path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load .env file before importing routes that use Prisma
+const envPath = path.join(__dirname, '../.env');
+if (fs.existsSync(envPath)) {
+  const envContent = fs.readFileSync(envPath, 'utf-8');
+  envContent.split('\n').forEach((line) => {
+    const trimmed = line.trim();
+    if (trimmed && !trimmed.startsWith('#')) {
+      const match = trimmed.match(/^([^=]+)=(.*)$/);
+      if (match) {
+        const key = match[1].trim();
+        let value = match[2].trim();
+        // Remove quotes if present
+        if ((value.startsWith('"') && value.endsWith('"')) ||
+            (value.startsWith("'") && value.endsWith("'"))) {
+          value = value.slice(1, -1);
+        }
+        if (!process.env[key]) {
+          process.env[key] = value;
+        }
+      }
+    }
+  });
+}
+
+// Now import routes
+import prospectsRouter from './routes/prospects.js';
+import companiesRouter from './routes/companies.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -21,9 +55,17 @@ app.get('/health', (req: Request, res: Response) => {
 app.get('/', (req: Request, res: Response) => {
   res.json({
     message: 'LocalRankAI Backend API',
-    version: '1.0.0'
+    version: '1.0.0',
+    endpoints: {
+      health: '/health',
+      prospects: '/api/prospects'
+    }
   });
 });
+
+// API Routes
+app.use('/api/companies', companiesRouter);
+app.use('/api/prospects', prospectsRouter);
 
 // Start server
 app.listen(PORT, () => {

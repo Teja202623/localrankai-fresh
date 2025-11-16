@@ -16,6 +16,8 @@ import { useBusinessSummary, type BusinessSummaryPayload } from "./api/useBusine
 import { useBusinessSearch, type BusinessSearchResult } from "./api/useBusinessSearch";
 import { useClientBusinessRankings, type ClientBusinessRankingsParams } from "./api/useClientBusinessRankings";
 import { InsightsPanel } from "./components/InsightsPanel";
+import { GMBHealthScore } from "./components/GMBHealthScore";
+import { YourRankingsCard } from "./components/YourRankingsCard";
 import { CRMTab } from "./components/CRMTab";
 
 const DEFAULT_KEYWORD = import.meta.env.VITE_DEFAULT_KEYWORD ?? "";
@@ -266,6 +268,7 @@ function App() {
     refetch: refetchGeoGrid,
   } = useGeoGrid(gridParams);
   const [campaignMessage, setCampaignMessage] = useState<string | null>(null);
+  const [selectedBusiness, setSelectedBusiness] = useState<BusinessSearchResult | null>(null);
   const rankings = data && data.length ? data : FALLBACK_RANKINGS;
   const citationRows = citationAudit?.citations ?? FALLBACK_CITATIONS;
   const citationSummary = citationAudit?.summary;
@@ -415,6 +418,7 @@ function App() {
           keywordTrend={keywordTrend}
           isLoading={isLoading}
           isError={isError}
+          selectedBusiness={selectedBusiness}
         />
         <KeywordsTab isActive={activeTab === "keywords"} rankings={rankings} isLoading={isLoading} />
         <InsightsTab
@@ -442,6 +446,8 @@ function App() {
           onRegenerateInsights={handleRegenerateInsightsFromGeoGrid}
           regeneratingInsights={regeneratingGeoGrid}
           onCTAClick={handleInsightCTAClick}
+          selectedBusiness={selectedBusiness}
+          setSelectedBusiness={setSelectedBusiness}
         />
         <CitationsTab
           isActive={activeTab === "citations"}
@@ -489,6 +495,7 @@ interface DashboardProps {
   keywordTrend: typeof keywordTrend;
   isLoading: boolean;
   isError: boolean;
+  selectedBusiness: BusinessSearchResult | null;
 }
 
 const DashboardTab = ({
@@ -501,6 +508,7 @@ const DashboardTab = ({
   keywordTrend,
   isLoading,
   isError,
+  selectedBusiness,
 }: DashboardProps) => {
   return (
     <section id="dashboard" className={`tab polaris-page space-y-6 ${isActive ? "active" : ""}`}>
@@ -518,6 +526,23 @@ const DashboardTab = ({
         <KpiCard label="Reviews (30d)" value={`${stats.reviewCount}`} helper="+5" />
         <KpiCard label="Directories Synced" value={`${stats.directoriesSynced} / 50`} helper="+2" />
       </div>
+
+      {selectedBusiness && (
+        <div className="grid gap-6 lg:grid-cols-[2fr,1fr] stagger">
+          <GMBHealthScore business={selectedBusiness} isLoading={isLoading} />
+          <YourRankingsCard
+            targetName={selectedBusiness.name}
+            keyword={DEFAULT_QUERY.keyword}
+            gridHealth={75}
+            bestRank={stats.bestRank || null}
+            avgRank={stats.avgRank || null}
+            appearances={15}
+            totalCells={625}
+            top3Count={12}
+            isLoading={isLoading}
+          />
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[2fr,1fr] stagger">
         <div className="card p-6 space-y-4">
@@ -837,6 +862,8 @@ type GeoGridTabProps = {
   onRegenerateInsights: () => Promise<unknown>;
   regeneratingInsights: boolean;
   onCTAClick?: (action: string, insightTitle: string) => void;
+  selectedBusiness: BusinessSearchResult | null;
+  setSelectedBusiness: Dispatch<SetStateAction<BusinessSearchResult | null>>;
 };
 
 type ActiveEntity = {
@@ -857,6 +884,8 @@ const GeoGridTab = ({
   onRegenerateInsights,
   regeneratingInsights,
   onCTAClick,
+  selectedBusiness,
+  setSelectedBusiness,
 }: GeoGridTabProps) => {
   const geoCells = data?.grid ?? [];
   const totalCells = params.grid_size * params.grid_size;
@@ -870,7 +899,6 @@ const GeoGridTab = ({
   const [showDropdown, setShowDropdown] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [lastUserInput, setLastUserInput] = useState<string | null>(null);
-  const [selectedBusiness, setSelectedBusiness] = useState<BusinessSearchResult | null>(null);
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const businessSearchMutation = useBusinessSearch();
 

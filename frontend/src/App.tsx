@@ -20,7 +20,7 @@ import { GMBHealthScore } from "./components/GMBHealthScore";
 import { YourRankingsCard } from "./components/YourRankingsCard";
 import { CRMTab } from "./components/CRMTab";
 
-const DEFAULT_KEYWORD = import.meta.env.VITE_DEFAULT_KEYWORD ?? "plumber werribee";
+const DEFAULT_KEYWORD = import.meta.env.VITE_DEFAULT_KEYWORD ?? "";
 const DEFAULT_LOCATION = Number(import.meta.env.VITE_DEFAULT_LOCATION ?? 2840);
 const DEFAULT_DEVICE = (import.meta.env.VITE_DEFAULT_DEVICE ?? "desktop") as RankingQueryParams["device"];
 
@@ -33,8 +33,8 @@ const DEFAULT_QUERY: RankingQueryParams = {
 const DEFAULT_TENANT_ID = import.meta.env.VITE_DEFAULT_TENANT_ID ?? "demo-tenant";
 const DEFAULT_CENTER_LAT = Number(import.meta.env.VITE_DEFAULT_LAT ?? -37.905);
 const DEFAULT_CENTER_LNG = Number(import.meta.env.VITE_DEFAULT_LNG ?? 144.661);
-const DEFAULT_GRID_SIZE = Number(import.meta.env.VITE_DEFAULT_GRID_SIZE ?? 3);
-const DEFAULT_RADIUS_KM = Number(import.meta.env.VITE_DEFAULT_RADIUS_KM ?? 5);
+const DEFAULT_GRID_SIZE = Number(import.meta.env.VITE_DEFAULT_GRID_SIZE ?? 5);
+const DEFAULT_RADIUS_KM = Number(import.meta.env.VITE_DEFAULT_RADIUS_KM ?? 10);
 
 const GEO_TARGETS = [
   { label: "After Hours Plumbing Melbourne Pty Ltd", value: "After Hours Plumbing Melbourne Pty Ltd", placeId: "ChIJG_C86EeF1moR2P33-5uSuNU" },

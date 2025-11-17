@@ -1,6 +1,15 @@
 import { Router, type Request, type Response } from 'express'
+import { initDataForSEOService } from '../services/dataforseo.js'
 
 const router = Router()
+
+// Initialize DataForSEO service
+let dataseoService: any = null;
+try {
+  dataseoService = initDataForSEOService();
+} catch (error) {
+  console.warn('[API-v1] DataForSEO service not available, will use fallback mock data:', error instanceof Error ? error.message : error);
+}
 
 /**
  * GET /api/v1/rankings
@@ -100,94 +109,151 @@ router.get('/rankings/grid', async (req: Request, res: Response) => {
       keyword = 'plumber werribee',
       center_lat = -37.905,
       center_lng = 144.661,
-      grid_size = 3,
-      radius_km = 5,
+      grid_size = 5,
+      radius_km = 10,
       device = 'desktop',
       target_name = 'Royal Plumbing',
       target_place_id,
       tenantId = 'demo-tenant'
     } = req.query;
 
-    // Generate grid cells with proper structure
-    const gridSize = parseInt(grid_size as string) || 3;
+    // Parse grid parameters
+    const gridSize = parseInt(grid_size as string) || 5;
     const centerLat = parseFloat(center_lat as string) || -37.905;
     const centerLng = parseFloat(center_lng as string) || 144.661;
-    const radiusKm = parseFloat(radius_km as string) || 5;
+    const radiusKm = parseFloat(radius_km as string) || 10;
+    const keywordStr = typeof keyword === 'string' ? keyword : 'plumber';
 
     // Calculate lat/lng step based on radius (rough approximation: 1 degree ≈ 111 km)
     const latStep = (radiusKm / 111) / gridSize;
     const lngStep = (radiusKm / (111 * Math.cos((centerLat * Math.PI) / 180))) / gridSize;
 
-    // Get competitors based on keyword
-    const keywordStr = typeof keyword === 'string' ? keyword : 'plumber';
-    const mockCompetitorsForKeyword = getCompetitorsByKeyword(keywordStr);
-
     const grid = [];
-    let cellId = 0;
+    const targetNameStr = typeof target_name === 'string' ? target_name : 'Royal Plumbing';
 
-    for (let row = 0; row < gridSize; row++) {
-      for (let col = 0; col < gridSize; col++) {
-        // Calculate position in grid
-        const offsetLat = (row - Math.floor(gridSize / 2)) * latStep;
-        const offsetLng = (col - Math.floor(gridSize / 2)) * lngStep;
+    console.log(`[API-v1] Fetching grid for keyword: "${keywordStr}", grid_size: ${gridSize}, radius: ${radiusKm}km`);
 
-        const cellLat = centerLat + offsetLat;
-        const cellLng = centerLng + offsetLng;
+    // If DataForSEO service is available, use real data
+    if (dataseoService) {
+      for (let row = 0; row < gridSize; row++) {
+        for (let col = 0; col < gridSize; col++) {
+          // Calculate position in grid
+          const offsetLat = (row - Math.floor(gridSize / 2)) * latStep;
+          const offsetLng = (col - Math.floor(gridSize / 2)) * lngStep;
 
-        // Generate ranking items for this cell (5-8 competitors per cell)
-        const itemsCount = Math.floor(Math.random() * 4) + 5; // 5-8 items
-        const items: any[] = [];
-        const selectedCompetitors = new Set<number>();
+          const cellLat = centerLat + offsetLat;
+          const cellLng = centerLng + offsetLng;
 
-        // Ensure we always include the target business if it exists
-        const targetNameStr = typeof target_name === 'string' ? target_name : 'Royal Plumbing';
-        const targetIndex = mockCompetitorsForKeyword.findIndex(c => c.title.includes(targetNameStr));
-        if (targetIndex >= 0) {
-          selectedCompetitors.add(targetIndex);
-        }
-
-        // Add random competitors until we have enough
-        while (selectedCompetitors.size < itemsCount && selectedCompetitors.size < mockCompetitorsForKeyword.length) {
-          selectedCompetitors.add(Math.floor(Math.random() * mockCompetitorsForKeyword.length));
-        }
-
-        // Create ranking items
-        const sortedIndices = Array.from(selectedCompetitors).sort();
-        sortedIndices.forEach((index, position) => {
-          const competitor = mockCompetitorsForKeyword[index];
-          const rankAbsolute = position + 1 + Math.floor(Math.random() * 5); // Rank 1-25
-
-          items.push({
-            title: competitor.title,
-            placeId: competitor.placeId,
-            rankAbsolute,
-            rankGroup: rankAbsolute <= 10 ? Math.ceil(rankAbsolute / 3) : null,
-            url: competitor.url,
-            address: competitor.address,
-            lat: cellLat + (Math.random() - 0.5) * 0.01,
-            lng: cellLng + (Math.random() - 0.5) * 0.01
+          // Fetch real data from DataForSEO
+          const realResults = await dataseoService.getLocalSearchResults(keywordStr, {
+            lat: cellLat,
+            lng: cellLng,
           });
-        });
 
-        // Determine if target was found and its rank
-        const targetItem = items.find((item: any) => targetNameStr && item.title.toLowerCase().includes(targetNameStr.toLowerCase()));
-        const isTargetFound = !!targetItem;
-        const rank = isTargetFound ? targetItem.rankAbsolute : null;
+          // Transform DataForSEO results to grid items
+          const items = realResults.slice(0, 20).map((result: any, index: number) => ({
+            title: result.title,
+            placeId: result.placeId || `local_result_${index}`,
+            rankAbsolute: result.rank || index + 1,
+            rankGroup: (result.rank || index + 1) <= 10 ? Math.ceil((result.rank || index + 1) / 3) : null,
+            url: result.url,
+            address: result.address,
+            lat: result.lat || cellLat,
+            lng: result.lng || cellLng,
+          }));
 
-        grid.push({
-          row,
-          col,
-          lat: cellLat,
-          lng: cellLng,
-          rank,
-          targetFound: isTargetFound,
-          topTitle: !isTargetFound ? items[0]?.title : undefined,
-          topUrl: !isTargetFound ? items[0]?.url : undefined,
-          topRank: !isTargetFound ? items[0]?.rankAbsolute : undefined,
-          items
-        });
+          // Find target business
+          const targetItem = items.find((item: any) =>
+            item.title.toLowerCase().includes(targetNameStr.toLowerCase())
+          );
+          const isTargetFound = !!targetItem;
+          const rank = isTargetFound ? targetItem.rankAbsolute : null;
 
-        cellId++;
+          grid.push({
+            row,
+            col,
+            lat: cellLat,
+            lng: cellLng,
+            rank,
+            targetFound: isTargetFound,
+            topTitle: !isTargetFound ? items[0]?.title : undefined,
+            topUrl: !isTargetFound ? items[0]?.url : undefined,
+            topRank: !isTargetFound ? items[0]?.rankAbsolute : undefined,
+            items
+          });
+
+          // Add small delay to avoid rate limiting
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+      }
+
+      console.log(`[API-v1] Successfully fetched real data for ${grid.length} grid cells`);
+    } else {
+      // Fallback to mock data if DataForSEO service is not available
+      console.log('[API-v1] Using fallback mock data (DataForSEO service not available)');
+      const mockCompetitorsForKeyword = getCompetitorsByKeyword(keywordStr);
+
+      for (let row = 0; row < gridSize; row++) {
+        for (let col = 0; col < gridSize; col++) {
+          // Calculate position in grid
+          const offsetLat = (row - Math.floor(gridSize / 2)) * latStep;
+          const offsetLng = (col - Math.floor(gridSize / 2)) * lngStep;
+
+          const cellLat = centerLat + offsetLat;
+          const cellLng = centerLng + offsetLng;
+
+          // Generate ranking items for this cell (5-8 competitors per cell)
+          const itemsCount = Math.floor(Math.random() * 4) + 5; // 5-8 items
+          const items: any[] = [];
+          const selectedCompetitors = new Set<number>();
+
+          // Ensure we always include the target business if it exists
+          const targetIndex = mockCompetitorsForKeyword.findIndex(c => c.title.includes(targetNameStr));
+          if (targetIndex >= 0) {
+            selectedCompetitors.add(targetIndex);
+          }
+
+          // Add random competitors until we have enough
+          while (selectedCompetitors.size < itemsCount && selectedCompetitors.size < mockCompetitorsForKeyword.length) {
+            selectedCompetitors.add(Math.floor(Math.random() * mockCompetitorsForKeyword.length));
+          }
+
+          // Create ranking items
+          const sortedIndices = Array.from(selectedCompetitors).sort();
+          sortedIndices.forEach((index, position) => {
+            const competitor = mockCompetitorsForKeyword[index];
+            const rankAbsolute = position + 1 + Math.floor(Math.random() * 5); // Rank 1-25
+
+            items.push({
+              title: competitor.title,
+              placeId: competitor.placeId,
+              rankAbsolute,
+              rankGroup: rankAbsolute <= 10 ? Math.ceil(rankAbsolute / 3) : null,
+              url: competitor.url,
+              address: competitor.address,
+              lat: cellLat + (Math.random() - 0.5) * 0.01,
+              lng: cellLng + (Math.random() - 0.5) * 0.01
+            });
+          });
+
+          // Determine if target was found and its rank
+          const targetItem = items.find((item: any) => targetNameStr && item.title.toLowerCase().includes(targetNameStr.toLowerCase()));
+          const isTargetFound = !!targetItem;
+          const rank = isTargetFound ? targetItem.rankAbsolute : null;
+
+          grid.push({
+            row,
+            col,
+            lat: cellLat,
+            lng: cellLng,
+            rank,
+            targetFound: isTargetFound,
+            topTitle: !isTargetFound ? items[0]?.title : undefined,
+            topUrl: !isTargetFound ? items[0]?.url : undefined,
+            topRank: !isTargetFound ? items[0]?.rankAbsolute : undefined,
+            items
+          });
+        }
       }
     }
 
@@ -202,12 +268,14 @@ router.get('/rankings/grid', async (req: Request, res: Response) => {
       centerLat,
       centerLng,
       grid,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      dataSource: dataseoService ? 'dataforseo' : 'mock'
     };
 
     res.json(response);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error('[API-v1] Grid endpoint error:', message);
     res.status(500).json({ error: message });
   }
 })

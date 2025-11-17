@@ -159,7 +159,7 @@ router.get('/rankings/grid', async (req: Request, res: Response) => {
           const realResults = await dataseoService.getLocalSearchResults(keywordStr, {
             lat: cellLat,
             lng: cellLng,
-          });
+          }, radiusKm);
 
           // Transform DataForSEO results to grid items
           const items = realResults.slice(0, 20).map((result: any, index: number) => ({

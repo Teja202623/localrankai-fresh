@@ -18,6 +18,19 @@ interface GeoGridLocation {
   lng: number;
 }
 
+interface DataForSEOMapsItem {
+  rank_group?: number;
+  rank_absolute?: number;
+  title?: string;
+  place_id?: string;
+  url?: string;
+  gps_coordinates?: {
+    latitude?: number;
+    longitude?: number;
+  };
+  address?: string;
+}
+
 export interface RealGeoGridResult {
   title: string;
   url: string;
@@ -68,14 +81,30 @@ export class DataForSEOService {
   }
 
   /**
+   * Derive zoom level from radius (for Google Maps API)
+   */
+  private deriveZoomLevel(radiusKm: number): number {
+    if (radiusKm <= 0.25) return 18;
+    if (radiusKm <= 0.5) return 17;
+    if (radiusKm <= 1) return 16;
+    if (radiusKm <= 2) return 15;
+    if (radiusKm <= 4) return 14;
+    if (radiusKm <= 8) return 13;
+    if (radiusKm <= 16) return 12;
+    if (radiusKm <= 32) return 11;
+    return 10;
+  }
+
+  /**
    * Fetch SERP rankings for a specific keyword and location
-   * Uses Google Local Pack data if available
+   * Uses Google Maps endpoint for geo-based results
    */
   async getLocalSearchResults(
     keyword: string,
     location: GeoGridLocation,
+    radiusKm: number = 10,
     language = 'en',
-    country = 'AU'
+    device: 'desktop' | 'mobile' = 'desktop'
   ): Promise<RealGeoGridResult[]> {
     const cacheKey = this.getCacheKey(keyword, location);
 
@@ -89,17 +118,18 @@ export class DataForSEOService {
     try {
       console.log(`[DataForSEO] Fetching real results for "${keyword}" at ${location.lat}, ${location.lng}`);
 
-      // Use Google Local Pack endpoint
-      // DataForSEO API v3 requires an array of tasks
+      // Use Google Maps endpoint (correct endpoint that works)
+      // location_coordinate format: "lat,lng,zoomLevel"
+      const zoomLevel = this.deriveZoomLevel(radiusKm);
       const response = await axios.post(
-        `${this.credentials.baseUrl}/serp/google/local_pack`,
+        `${this.credentials.baseUrl}/serp/google/maps/live/advanced`,
         [
           {
             keyword,
-            location_coordinate: `${location.lat},${location.lng}`,
-            language_name: language,
-            country_code: country,
-            depth: 20, // Get top 20 results
+            location_coordinate: `${location.lat},${location.lng},${zoomLevel}z`,
+            language_code: language,
+            device,
+            se_domain: 'google.com',
           }
         ],
         {
@@ -118,20 +148,19 @@ export class DataForSEOService {
         return this.getFallbackResults(keyword);
       }
 
-      const results = response.data.tasks?.[0]?.result?.[0] || {};
-      const localPackData = results.local_pack || [];
+      const items: DataForSEOMapsItem[] = response.data.tasks?.[0]?.result?.[0]?.items || [];
 
       // Transform DataForSEO results to our format
-      const transformedResults: RealGeoGridResult[] = localPackData
+      const transformedResults: RealGeoGridResult[] = items
         .slice(0, 20)
-        .map((item: any, index: number) => ({
+        .map((item: DataForSEOMapsItem) => ({
           title: item.title || 'Unknown Business',
           url: item.url || '',
           address: item.address || '',
-          rank: index + 1,
-          placeId: item.review_count ? `local_${item.review_count}` : undefined,
-          lat: parseFloat(item.latitude) || location.lat,
-          lng: parseFloat(item.longitude) || location.lng,
+          rank: item.rank_absolute || item.rank_group || 0,
+          placeId: item.place_id,
+          lat: item.gps_coordinates?.latitude || location.lat,
+          lng: item.gps_coordinates?.longitude || location.lng,
         }));
 
       // Cache the results
@@ -188,14 +217,15 @@ export class DataForSEOService {
   async getGridSearchResults(
     keyword: string,
     gridLocations: GeoGridLocation[],
+    radiusKm: number = 10,
     language = 'en',
-    country = 'AU'
+    device: 'desktop' | 'mobile' = 'desktop'
   ): Promise<Map<string, RealGeoGridResult[]>> {
     const results = new Map<string, RealGeoGridResult[]>();
 
     for (const location of gridLocations) {
       const key = `${location.lat.toFixed(4)}_${location.lng.toFixed(4)}`;
-      const searchResults = await this.getLocalSearchResults(keyword, location, language, country);
+      const searchResults = await this.getLocalSearchResults(keyword, location, radiusKm, language, device);
       results.set(key, searchResults);
 
       // Add small delay to avoid rate limiting

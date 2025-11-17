@@ -9,11 +9,11 @@ interface InsightsPanelProps {
 const getUrgencyColor = (urgency?: string) => {
   switch (urgency) {
     case 'critical':
-      return 'bg-error-50 border-error-200 text-error-900';
+      return 'bg-red-50 border-red-200 text-red-900';
     case 'high':
-      return 'bg-warning-50 border-warning-200 text-warning-900';
+      return 'bg-orange-50 border-orange-200 text-orange-900';
     case 'medium':
-      return 'bg-warning-50 border-warning-200 text-warning-900';
+      return 'bg-amber-50 border-amber-200 text-amber-900';
     default:
       return 'bg-blue-50 border-blue-200 text-blue-900';
   }
@@ -22,11 +22,11 @@ const getUrgencyColor = (urgency?: string) => {
 const getUrgencyBadgeColor = (urgency?: string) => {
   switch (urgency) {
     case 'critical':
-      return 'bg-error-100 text-error-800 border-error-300';
+      return 'bg-red-100 text-red-800 border-red-300';
     case 'high':
-      return 'bg-warning-100 text-warning-800 border-warning-300';
+      return 'bg-orange-100 text-orange-800 border-orange-300';
     case 'medium':
-      return 'bg-warning-100 text-warning-800 border-warning-300';
+      return 'bg-amber-100 text-amber-800 border-amber-300';
     default:
       return 'bg-blue-100 text-blue-800 border-blue-300';
   }
@@ -62,11 +62,11 @@ const getTriggerEmoji = (trigger?: string) => {
   }
 };
 
-export const InsightsPanel = ({ insights, isLoading = false }: InsightsPanelProps) => {
+export const InsightsPanel = ({ insights, isLoading = false, onCTAClick }: InsightsPanelProps) => {
   if (isLoading) {
     return (
       <div className="card p-6 space-y-4">
-        <h3 className="text-sm font-semibold text-slate-900">Key Insights</h3>
+        <h3 className="text-sm font-semibold text-brand-text">Key Insights</h3>
         <div className="animate-pulse space-y-3">
           <div className="h-32 bg-slate-200 rounded"></div>
           <div className="h-24 bg-slate-200 rounded"></div>
@@ -78,10 +78,10 @@ export const InsightsPanel = ({ insights, isLoading = false }: InsightsPanelProp
   if (!insights || insights.length === 0) {
     return (
       <div className="card p-6">
-        <h3 className="text-sm font-semibold text-slate-900 mb-3">Key Insights</h3>
+        <h3 className="text-sm font-semibold text-brand-text mb-3">Key Insights</h3>
         <div className="text-center py-8">
           <div className="text-3xl mb-2">💭</div>
-          <p className="text-sm text-slate-500">Run a scan to generate personalized insights</p>
+          <p className="text-sm text-p-muted">Run a scan to generate personalized insights</p>
         </div>
       </div>
     );
@@ -89,7 +89,7 @@ export const InsightsPanel = ({ insights, isLoading = false }: InsightsPanelProp
 
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-semibold text-slate-900">Key Insights</h3>
+      <h3 className="text-sm font-semibold text-brand-text">Key Insights</h3>
       {insights.map((insight) => (
         <div
           key={insight.id}
@@ -154,6 +154,24 @@ export const InsightsPanel = ({ insights, isLoading = false }: InsightsPanelProp
             <div className="text-xs opacity-60 flex items-center gap-1">
               <span>{getTriggerEmoji(insight.psychologicalTrigger)}</span>
               <span className="capitalize">{insight.psychologicalTrigger.replace('_', ' ')}</span>
+            </div>
+          )}
+
+          {/* CTA Button */}
+          {insight.primaryCTA && (
+            <div className="pt-2">
+              <button
+                onClick={() => onCTAClick?.(insight.primaryCTA?.action || '', insight.title)}
+                className={`w-full text-xs font-semibold py-2 px-3 rounded transition-all ${
+                  insight.urgency === 'critical'
+                    ? 'bg-red-600 hover:bg-red-700 text-white'
+                    : insight.urgency === 'high'
+                    ? 'bg-orange-600 hover:bg-orange-700 text-white'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white'
+                }`}
+              >
+                {insight.primaryCTA.text}
+              </button>
             </div>
           )}
         </div>

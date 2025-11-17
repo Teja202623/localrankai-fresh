@@ -1109,8 +1109,8 @@ const GeoGridTab = ({
         </button>
       </div>
 
-      <div className="card p-6 space-y-5 sticky top-0 z-40 bg-white">
-        <div className="grid gap-3 lg:grid-cols-[1.6fr,repeat(2,1fr),0.8fr,0.8fr]">
+      <div className="card p-6 space-y-5 sticky top-0 z-40 bg-white" data-lpignore="true">
+        <div className="grid gap-3 lg:grid-cols-[1.6fr,repeat(2,1fr),0.8fr,0.8fr]" data-lpignore="true">
           <div className="flex flex-col gap-1 relative z-40">
             <label className="text-xs font-semibold text-p-muted" htmlFor="target-name">
               Your business name

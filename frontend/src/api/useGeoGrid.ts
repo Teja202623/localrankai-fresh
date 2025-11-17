@@ -59,6 +59,6 @@ export const useGeoGrid = (params: GeoGridParams) =>
       });
       return data;
     },
-    enabled: Boolean(params.keyword),
+    enabled: false, // Manually triggered by Run Scan button only
     staleTime: 1000 * 60 * 30,
   });

@@ -183,30 +183,126 @@ router.get('/insights', async (req: Request, res: Response) => {
     const mockInsights = [
       {
         id: '1',
-        type: 'ranking_drop',
         title: 'Ranking Drop Alert',
-        description: 'Your ranking for "plumbing services" dropped from #10 to #12',
-        severity: 'medium',
-        actionable: true,
-        recommendedAction: 'Review recent content changes and competitor activity'
+        body: 'Your ranking for "plumbing services" dropped from #10 to #12 in the last 30 days. This is a significant drop that requires immediate attention to maintain visibility.',
+        impact: 8,
+        evidenceRefs: ['ranking_history_plumbing_services', 'competitor_activity_report'],
+        urgency: 'high',
+        monetaryImpact: {
+          monthly: 2500,
+          annual: 30000,
+          currency: 'USD'
+        },
+        actionItems: [
+          {
+            title: 'Audit page content for quality',
+            effort: '2 hours',
+            impact: '5-10% ranking recovery',
+            order: 1
+          },
+          {
+            title: 'Build high-quality backlinks',
+            effort: '1 week',
+            impact: '10-15% ranking recovery',
+            order: 2
+          },
+          {
+            title: 'Improve page load speed',
+            effort: '4 hours',
+            impact: '3-5% ranking boost',
+            order: 3
+          }
+        ],
+        successRate: 78,
+        successTimeframe: '30-45 days',
+        psychologicalTrigger: 'loss_aversion',
+        primaryCTA: {
+          text: 'Start Recovery Plan',
+          action: 'open_seo_audit',
+          urgencySignal: true
+        }
       },
       {
         id: '2',
-        type: 'opportunity',
-        title: 'Keyword Opportunity',
-        description: 'You rank #5 for "emergency plumber" - optimize this page',
-        severity: 'low',
-        actionable: true,
-        recommendedAction: 'Add internal links and update meta tags'
+        title: 'High-Opportunity Keyword',
+        body: 'You currently rank #5 for "emergency plumber near me" with moderate search volume (1,200/month). This is an underutilized opportunity to gain quick wins.',
+        impact: 6,
+        evidenceRefs: ['keyword_research_data', 'ranking_position_tracking'],
+        urgency: 'medium',
+        monetaryImpact: {
+          monthly: 1200,
+          annual: 14400,
+          currency: 'USD'
+        },
+        actionItems: [
+          {
+            title: 'Optimize meta tags for keyword',
+            effort: '30 minutes',
+            impact: '2-3% ranking boost',
+            order: 1
+          },
+          {
+            title: 'Expand content with long-tail variations',
+            effort: '3 hours',
+            impact: '5-8% ranking boost',
+            order: 2
+          },
+          {
+            title: 'Add local schema markup',
+            effort: '1 hour',
+            impact: '3-5% CTR increase',
+            order: 3
+          }
+        ],
+        successRate: 85,
+        successTimeframe: '14-21 days',
+        psychologicalTrigger: 'scarcity',
+        primaryCTA: {
+          text: 'Optimize This Keyword',
+          action: 'open_keyword_optimization',
+          urgencySignal: false
+        }
       },
       {
         id: '3',
-        type: 'citation_gap',
-        title: 'Citation Inconsistency',
-        description: 'Business name differs on 3 citations',
-        severity: 'high',
-        actionable: true,
-        recommendedAction: 'Update business name across all citation sites'
+        title: 'Citation Consistency Issue',
+        body: 'Your business name, address, and phone number appear inconsistently across 3 major citation sites (Yelp, Google Business, Yellow Pages). This hurts local SEO and customer trust.',
+        impact: 7,
+        evidenceRefs: ['citation_audit_report', 'nap_consistency_check'],
+        urgency: 'high',
+        monetaryImpact: {
+          monthly: 800,
+          annual: 9600,
+          currency: 'USD'
+        },
+        actionItems: [
+          {
+            title: 'Verify correct NAP info',
+            effort: '15 minutes',
+            impact: 'Foundation for fixes',
+            order: 1
+          },
+          {
+            title: 'Update Google Business Profile',
+            effort: '20 minutes',
+            impact: 'Direct ranking benefit',
+            order: 2
+          },
+          {
+            title: 'Update Yelp & Yellow Pages listings',
+            effort: '1 hour',
+            impact: '5-10% local ranking boost',
+            order: 3
+          }
+        ],
+        successRate: 92,
+        successTimeframe: '7-14 days',
+        psychologicalTrigger: 'urgency',
+        primaryCTA: {
+          text: 'Fix Citations Now',
+          action: 'open_citation_fixer',
+          urgencySignal: true
+        }
       }
     ]
 

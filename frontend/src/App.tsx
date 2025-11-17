@@ -1128,6 +1128,8 @@ const GeoGridTab = ({
               data-lpignore="true"
               data-form-type="other"
               data-novalidate="true"
+              role="combobox"
+              aria-autocomplete="list"
             />
             {isSearching && (
               <div className="absolute right-2 top-8 text-xs text-p-muted">Searching...</div>
@@ -1185,6 +1187,8 @@ const GeoGridTab = ({
               data-lpignore="true"
               data-form-type="other"
               data-novalidate="true"
+              role="searchbox"
+              aria-label="Search term"
             />
           </div>
           <div className="flex flex-col gap-1">
@@ -1201,6 +1205,8 @@ const GeoGridTab = ({
               data-lpignore="true"
               data-form-type="other"
               data-novalidate="true"
+              role="listbox"
+              aria-label="Grid size"
             >
               {[3, 5].map((size) => (
                 <option key={size} value={size}>
@@ -1225,6 +1231,8 @@ const GeoGridTab = ({
               data-lpignore="true"
               data-form-type="other"
               data-novalidate="true"
+              role="spinbutton"
+              aria-label="Radius in kilometers"
             />
           </div>
         </div>

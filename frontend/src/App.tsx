@@ -1117,6 +1117,7 @@ const GeoGridTab = ({
             </label>
             <input
               id="target-name"
+              name="geoGridTarget"
               className="geo-input"
               value={searchInput}
               onChange={(event) => handleBusinessSearchChange(event.target.value)}
@@ -1126,6 +1127,7 @@ const GeoGridTab = ({
               autoComplete="off"
               data-lpignore="true"
               data-form-type="other"
+              data-novalidate="true"
             />
             {isSearching && (
               <div className="absolute right-2 top-8 text-xs text-p-muted">Searching...</div>
@@ -1174,6 +1176,7 @@ const GeoGridTab = ({
             </label>
             <input
               id="grid-keyword"
+              name="geoGridKeyword"
               className="geo-input"
               value={params.keyword}
               onChange={(event) => updateField("keyword", event.target.value)}
@@ -1181,6 +1184,7 @@ const GeoGridTab = ({
               autoComplete="off"
               data-lpignore="true"
               data-form-type="other"
+              data-novalidate="true"
             />
           </div>
           <div className="flex flex-col gap-1">
@@ -1189,12 +1193,14 @@ const GeoGridTab = ({
             </label>
             <select
               id="grid-size"
+              name="geoGridSize"
               className="geo-input"
               value={params.grid_size}
               onChange={(event) => updateField("grid_size", event.target.value)}
               autoComplete="off"
               data-lpignore="true"
               data-form-type="other"
+              data-novalidate="true"
             >
               {[3, 5].map((size) => (
                 <option key={size} value={size}>
@@ -1209,6 +1215,7 @@ const GeoGridTab = ({
             </label>
             <input
               id="radius"
+              name="geoGridRadius"
               type="number"
               step="0.5"
               className="geo-input"
@@ -1217,6 +1224,7 @@ const GeoGridTab = ({
               autoComplete="off"
               data-lpignore="true"
               data-form-type="other"
+              data-novalidate="true"
             />
           </div>
         </div>

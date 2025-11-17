@@ -44,21 +44,55 @@ router.get('/rankings', async (req: Request, res: Response) => {
  * Get geo-grid ranking data with proper GeoGridCell structure
  * Query params: keyword, center_lat, center_lng, grid_size, radius_km, device, target_name, target_place_id
  */
-// Mock competitor data for generating realistic business rankings
-const mockCompetitors = [
-  { title: 'Royal Plumbing Services', placeId: 'place_royal', url: 'https://royalplumbing.com.au', address: '123 Main St, Werribee' },
-  { title: 'Emergency Plumbing Pro', placeId: 'place_emergency', url: 'https://emergencyplumbing.com.au', address: '456 Chapel St, Prahran' },
-  { title: 'Expert Plumbers Melbourne', placeId: 'place_expert', url: 'https://expertplumbers.com.au', address: '789 Collins St, Melbourne' },
-  { title: 'Fast Plumbing Solutions', placeId: 'place_fast', url: 'https://fastplumbing.com.au', address: '321 Queen St, Southbank' },
-  { title: 'Reliable Plumbing Group', placeId: 'place_reliable', url: 'https://reliableplumbing.com.au', address: '654 Bourke St, Docklands' },
-  { title: 'Local Plumbing Works', placeId: 'place_local', url: 'https://localplumbing.com.au', address: '987 High St, Northcote' },
-  { title: 'Professional Plumbing Co', placeId: 'place_professional', url: 'https://professionalplumbing.com.au', address: '159 Swanston St, Carlton' },
-  { title: 'Quality Plumbing Services', placeId: 'place_quality', url: 'https://qualityplumbing.com.au', address: '753 Market St, South Melbourne' },
-  { title: 'Melbourne Plumbing Experts', placeId: 'place_melb_experts', url: 'https://melbourneplumbing.com.au', address: '852 Elizabeth St, Melbourne' },
-  { title: '24/7 Plumbing Repairs', placeId: 'place_24_7', url: 'https://24_7plumbing.com.au', address: '456 Lonsdale St, Melbourne' },
-  { title: 'Werribee Plumbing Pros', placeId: 'place_werribee', url: 'https://werribeeplumbing.com.au', address: '321 High St, Werribee' },
-  { title: 'Rapid Response Plumbing', placeId: 'place_rapid', url: 'https://rapidresponse.com.au', address: '789 St Kilda Rd, St Kilda' },
-];
+// Mock competitor data organized by category for dynamic generation
+const competitorsByCategory: { [key: string]: Array<{ title: string; placeId: string; url: string; address: string }> } = {
+  plumbing: [
+    { title: 'Royal Plumbing Services', placeId: 'place_royal', url: 'https://royalplumbing.com.au', address: '123 Main St, Werribee' },
+    { title: 'Emergency Plumbing Pro', placeId: 'place_emergency', url: 'https://emergencyplumbing.com.au', address: '456 Chapel St, Prahran' },
+    { title: 'Expert Plumbers Melbourne', placeId: 'place_expert', url: 'https://expertplumbers.com.au', address: '789 Collins St, Melbourne' },
+    { title: 'Fast Plumbing Solutions', placeId: 'place_fast', url: 'https://fastplumbing.com.au', address: '321 Queen St, Southbank' },
+    { title: 'Reliable Plumbing Group', placeId: 'place_reliable', url: 'https://reliableplumbing.com.au', address: '654 Bourke St, Docklands' },
+    { title: 'Local Plumbing Works', placeId: 'place_local', url: 'https://localplumbing.com.au', address: '987 High St, Northcote' },
+    { title: 'Professional Plumbing Co', placeId: 'place_professional', url: 'https://professionalplumbing.com.au', address: '159 Swanston St, Carlton' },
+    { title: 'Quality Plumbing Services', placeId: 'place_quality', url: 'https://qualityplumbing.com.au', address: '753 Market St, South Melbourne' },
+    { title: 'Melbourne Plumbing Experts', placeId: 'place_melb_experts', url: 'https://melbourneplumbing.com.au', address: '852 Elizabeth St, Melbourne' },
+    { title: '24/7 Plumbing Repairs', placeId: 'place_24_7', url: 'https://24_7plumbing.com.au', address: '456 Lonsdale St, Melbourne' },
+    { title: 'Werribee Plumbing Pros', placeId: 'place_werribee', url: 'https://werribeeplumbing.com.au', address: '321 High St, Werribee' },
+    { title: 'Rapid Response Plumbing', placeId: 'place_rapid', url: 'https://rapidresponse.com.au', address: '789 St Kilda Rd, St Kilda' },
+  ],
+  electrical: [
+    { title: 'Power Electric Solutions', placeId: 'place_power', url: 'https://powerelectric.com.au', address: '159 Swanston St, Melbourne' },
+    { title: 'Melbourne Electrical Group', placeId: 'place_melb_elec', url: 'https://melbourneelectrical.com.au', address: '753 Elizabeth St, Brunswick' },
+    { title: 'Expert Electricians Melbourne', placeId: 'place_expert_elec', url: 'https://expertelectricians.com.au', address: '456 Collins St, Melbourne' },
+    { title: 'Quality Electrical Services', placeId: 'place_qual_elec', url: 'https://qualityelectrical.com.au', address: '789 Bourke St, Southbank' },
+    { title: '24/7 Emergency Electrician', placeId: 'place_24_7_elec', url: 'https://emergencyelectrician.com.au', address: '321 Queen St, Melbourne' },
+    { title: 'Reliable Electrical Co', placeId: 'place_rel_elec', url: 'https://reliableelectrical.com.au', address: '654 Chapel St, Prahran' },
+  ],
+  cleaning: [
+    { title: 'Sparkling Clean Services', placeId: 'place_sparkle', url: 'https://sparklingclean.com.au', address: '852 Little Lonsdale St, Melbourne' },
+    { title: 'Professional House Cleaners', placeId: 'place_prof_clean', url: 'https://profhouseclean.com.au', address: '456 Brunswick St, Fitzroy' },
+    { title: 'Melbourne Cleaning Experts', placeId: 'place_melb_clean', url: 'https://melbournecleaning.com.au', address: '789 Swan St, Carlton' },
+    { title: 'Expert Cleaners', placeId: 'place_expert_clean', url: 'https://expertcleaners.com.au', address: '321 High St, Northcote' },
+    { title: 'Rapid Clean Solutions', placeId: 'place_rapid_clean', url: 'https://rapidclean.com.au', address: '654 Market St, South Melbourne' },
+  ],
+};
+
+// Function to get competitors based on keyword
+const getCompetitorsByKeyword = (keyword: string): Array<{ title: string; placeId: string; url: string; address: string }> => {
+  const normalizedKeyword = keyword.toLowerCase();
+
+  // Determine category from keyword
+  if (normalizedKeyword.includes('plumb')) {
+    return competitorsByCategory.plumbing;
+  } else if (normalizedKeyword.includes('elec') || normalizedKeyword.includes('electric')) {
+    return competitorsByCategory.electrical;
+  } else if (normalizedKeyword.includes('clean')) {
+    return competitorsByCategory.cleaning;
+  }
+
+  // Default to plumbing if no match
+  return competitorsByCategory.plumbing;
+};
 
 router.get('/rankings/grid', async (req: Request, res: Response) => {
   try {
@@ -84,6 +118,10 @@ router.get('/rankings/grid', async (req: Request, res: Response) => {
     const latStep = (radiusKm / 111) / gridSize;
     const lngStep = (radiusKm / (111 * Math.cos((centerLat * Math.PI) / 180))) / gridSize;
 
+    // Get competitors based on keyword
+    const keywordStr = typeof keyword === 'string' ? keyword : 'plumber';
+    const mockCompetitorsForKeyword = getCompetitorsByKeyword(keywordStr);
+
     const grid = [];
     let cellId = 0;
 
@@ -103,20 +141,20 @@ router.get('/rankings/grid', async (req: Request, res: Response) => {
 
         // Ensure we always include the target business if it exists
         const targetNameStr = typeof target_name === 'string' ? target_name : 'Royal Plumbing';
-        const targetIndex = mockCompetitors.findIndex(c => c.title.includes(targetNameStr));
+        const targetIndex = mockCompetitorsForKeyword.findIndex(c => c.title.includes(targetNameStr));
         if (targetIndex >= 0) {
           selectedCompetitors.add(targetIndex);
         }
 
         // Add random competitors until we have enough
-        while (selectedCompetitors.size < itemsCount && selectedCompetitors.size < mockCompetitors.length) {
-          selectedCompetitors.add(Math.floor(Math.random() * mockCompetitors.length));
+        while (selectedCompetitors.size < itemsCount && selectedCompetitors.size < mockCompetitorsForKeyword.length) {
+          selectedCompetitors.add(Math.floor(Math.random() * mockCompetitorsForKeyword.length));
         }
 
         // Create ranking items
         const sortedIndices = Array.from(selectedCompetitors).sort();
         sortedIndices.forEach((index, position) => {
-          const competitor = mockCompetitors[index];
+          const competitor = mockCompetitorsForKeyword[index];
           const rankAbsolute = position + 1 + Math.floor(Math.random() * 5); // Rank 1-25
 
           items.push({

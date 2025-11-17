@@ -1176,6 +1176,7 @@ const GeoGridTab = ({
               value={params.keyword}
               onChange={(event) => updateField("keyword", event.target.value)}
               placeholder="e.g. pizza delivery near me"
+              autoComplete="off"
             />
           </div>
           <div className="flex flex-col gap-1">
@@ -1187,6 +1188,7 @@ const GeoGridTab = ({
               className="geo-input"
               value={params.grid_size}
               onChange={(event) => updateField("grid_size", event.target.value)}
+              autoComplete="off"
             >
               {[3, 5].map((size) => (
                 <option key={size} value={size}>
@@ -1206,6 +1208,7 @@ const GeoGridTab = ({
               className="geo-input"
               value={params.radius_km}
               onChange={(event) => updateField("radius_km", event.target.value)}
+              autoComplete="off"
             />
           </div>
         </div>

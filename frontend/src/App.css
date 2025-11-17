@@ -166,12 +166,14 @@ body {
 }
 
 .geo-input {
+  position: relative;
   border: 1px solid #e3eaf2;
   border-radius: 0.5rem;
   padding: 0.55rem 0.75rem;
   font-size: 0.9rem;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   background: #fff;
+  width: 100%;
 }
 
 .geo-input:focus {

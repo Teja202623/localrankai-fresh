@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useRef, type Dispatch, type SetStateAction } from "react";
-import { MapContainer, TileLayer, Marker, Tooltip } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Tooltip, useMap } from "react-leaflet";
 import L, { type LatLngBoundsExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./App.css";
@@ -261,12 +261,47 @@ function App() {
     target_name: DEFAULT_TARGET_NAME,
     target_place_id: DEFAULT_TARGET_PLACE_ID,
   });
+  const [shouldRefetch, setShouldRefetch] = useState(false);
   const {
     data: geoGridData,
     isLoading: geoGridLoading,
     isFetching: geoGridFetching,
     refetch: refetchGeoGrid,
   } = useGeoGrid(gridParams);
+
+  // Trigger refetch when shouldRefetch flag changes (after gridParams are updated)
+  useEffect(() => {
+    if (shouldRefetch) {
+      console.log("[App.tsx useEffect] Refetching after gridParams update with keyword:", gridParams.keyword);
+      refetchGeoGrid();
+      setShouldRefetch(false);
+    }
+  }, [shouldRefetch, gridParams.keyword, refetchGeoGrid]);
+
+  // Monitor geoGridData updates
+  useEffect(() => {
+    console.log("[App.tsx] geoGridData updated from hook:", {
+      gridCount: geoGridData?.grid?.length ?? 0,
+      gridSize: geoGridData?.gridSize,
+      keyword: geoGridData?.keyword,
+      isLoading: geoGridLoading,
+      isFetching: geoGridFetching,
+      geoGridDataExists: !!geoGridData,
+      fullData: geoGridData,
+    });
+  }, [geoGridData, geoGridLoading, geoGridFetching]);
+
+  // Debug: Log when passing to GeoGridTab
+  useEffect(() => {
+    if (activeTab === "geo-grid") {
+      console.log("[App.tsx] About to render GeoGridTab with:", {
+        dataExists: !!geoGridData,
+        gridCount: geoGridData?.grid?.length ?? 0,
+        dataValue: geoGridData,
+      });
+    }
+  }, [geoGridData, activeTab]);
+
   const [campaignMessage, setCampaignMessage] = useState<string | null>(null);
   const [selectedBusiness, setSelectedBusiness] = useState<BusinessSearchResult | null>(null);
   const rankings = data && data.length ? data : FALLBACK_RANKINGS;
@@ -426,10 +461,22 @@ function App() {
           isRefreshing={geoGridFetching}
           params={gridParams}
           onParamsChange={setGridParams}
-          onRefresh={() => {
-            // When Run Scan is clicked, fetch geo grid analysis (DataForSEO API)
-            // Business search via Google Places happens on keystroke when typing the business name
-            refetchGeoGrid();
+          onRefresh={(tempKeywordValue?: string) => {
+            // When Run Scan is clicked, sync the temporary keyword to grid params
+            // This prevents auto-triggering DataForSEO API on every keystroke
+            if (tempKeywordValue !== undefined) {
+              console.log("[App.tsx onRefresh] Updating params with keyword:", tempKeywordValue);
+              setGridParams(prev => ({
+                ...prev,
+                keyword: tempKeywordValue
+              }));
+              // Signal that we should refetch after state update
+              setShouldRefetch(true);
+            } else {
+              // Just refetch with current params if no keyword value provided
+              console.log("[App.tsx onRefresh] Refetching without keyword update");
+              refetchGeoGrid();
+            }
           }}
           insights={insights}
           insightsLoading={insightsLoading}
@@ -846,7 +893,7 @@ type GeoGridTabProps = {
   isRefreshing: boolean;
   params: GeoGridParamsState;
   onParamsChange: Dispatch<SetStateAction<GeoGridParamsState>>;
-  onRefresh: () => void;
+  onRefresh: (tempKeyword?: string) => void;
   insights: Insight[];
   insightsLoading: boolean;
   onRegenerateInsights: () => Promise<unknown>;
@@ -877,6 +924,18 @@ const GeoGridTab = ({
   selectedBusiness,
   setSelectedBusiness,
 }: GeoGridTabProps) => {
+  // Log when data prop is received
+  useEffect(() => {
+    console.log("[GeoGridTab] Received data prop:", {
+      gridCount: data?.grid?.length ?? 0,
+      gridSize: data?.gridSize,
+      keyword: data?.keyword,
+      isLoading,
+      isRefreshing,
+      fullData: data,
+    });
+  }, [data, isLoading, isRefreshing]);
+
   const geoCells = data?.grid ?? [];
   const totalCells = params.grid_size * params.grid_size;
   const businesses = useMemo(() => aggregateBusinessList(geoCells, totalCells), [geoCells, totalCells]);
@@ -887,6 +946,9 @@ const GeoGridTab = ({
   const [searchInput, setSearchInput] = useState(params.target_name);
   const [searchResults, setSearchResults] = useState<BusinessSearchResult[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
+
+  // Temporary keyword state for input field (doesn't trigger API until Run Scan clicked)
+  const [tempKeyword, setTempKeyword] = useState(params.keyword);
   const [isSearching, setIsSearching] = useState(false);
   const [lastUserInput, setLastUserInput] = useState<string | null>(null);
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -930,7 +992,11 @@ const GeoGridTab = ({
     };
   }, []);
 
-  const displayCells = useMemo(() => mapCellsForEntity(geoCells, activeEntity), [geoCells, activeEntity]);
+  const displayCells = useMemo(() => {
+    const result = mapCellsForEntity(geoCells, activeEntity);
+    console.log("[displayCells] useMemo recalculated:", result.length, "cells, activeEntity:", activeEntity?.title, "geoCells:", geoCells.length);
+    return result;
+  }, [geoCells, activeEntity]);
 
   // Grid-wide stats (unfiltered) - used for the "Your Rankings for..." section that should stay constant
   const gridWideStats = useMemo(() => deriveStatsFromCells(geoCells), [geoCells]);
@@ -949,6 +1015,7 @@ const GeoGridTab = ({
     console.log("[handleBusinessSearchChange] Input value:", value);
     setSearchInput(value);
     setShowDropdown(true);
+    console.log("[handleBusinessSearchChange] Set showDropdown to true");
 
     if (searchTimeoutRef.current) {
       console.log("[handleBusinessSearchChange] Clearing previous timeout");
@@ -1110,7 +1177,7 @@ const GeoGridTab = ({
             <p className="text-xs text-amber-600 mt-1">💡 Enter a keyword and target business to run a scan</p>
           )}
         </div>
-        <button className="btn btn-primary" onClick={onRefresh} disabled={isRefreshing || !params.keyword}>
+        <button className="btn btn-primary" onClick={() => onRefresh(tempKeyword)} disabled={isRefreshing || !tempKeyword}>
           {isRefreshing ? "Scanning…" : "Run Scan"}
         </button>
       </div>
@@ -1127,7 +1194,7 @@ const GeoGridTab = ({
               className="geo-input"
               value={searchInput}
               onChange={(event) => handleBusinessSearchChange(event.target.value)}
-              onBlur={() => setTimeout(() => setShowDropdown(false), 100)}
+              onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
               onFocus={() => searchInput && searchResults.length > 0 && setShowDropdown(true)}
               placeholder="e.g. Pizza Palace"
               autoComplete="off"
@@ -1141,7 +1208,14 @@ const GeoGridTab = ({
               <div className="absolute right-2 top-8 text-xs text-p-muted">Searching...</div>
             )}
             {showDropdown && searchResults.length > 0 && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-p-border rounded shadow-lg z-50 max-h-96 overflow-y-auto" onMouseDown={(e) => e.preventDefault()}>
+              <div
+                className="absolute top-full left-0 right-0 mt-1 bg-white border border-p-border rounded shadow-lg z-50 max-h-96 overflow-y-auto"
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => {
+                  console.log("[Dropdown] Mouse entered dropdown");
+                  setShowDropdown(true);
+                }}
+              >
                 {searchResults.slice(0, 8).map((business) => (
                   <div
                     key={business.id}
@@ -1186,8 +1260,8 @@ const GeoGridTab = ({
               id="grid-keyword"
               name="geoGridKeyword"
               className="geo-input"
-              value={params.keyword}
-              onChange={(event) => updateField("keyword", event.target.value)}
+              value={tempKeyword}
+              onChange={(event) => setTempKeyword(event.target.value)}
               placeholder="e.g. pizza delivery near me"
               autoComplete="off"
               data-lpignore="true"
@@ -1661,10 +1735,29 @@ const BusinessListPanel = ({ businesses, isLoading, activeEntityId, totalCells =
     </div>
     {isLoading ? (
       <div className="text-sm text-p-muted animate-pulse">Collecting businesses…</div>
-    ) : businesses.length === 0 ? (
+    ) : businesses.length === 0 && !selectedBusiness ? (
       <div className="text-sm text-p-muted">Run a scan to see nearby competitors.</div>
     ) : (
       <ul className="flex flex-col gap-3 overflow-y-auto pr-1 flex-1">
+        {/* Show selected search business as placeholder if scan hasn't run yet */}
+        {selectedBusiness && businesses.length === 0 && (
+          <li>
+            <div className="business-row">
+              <div>
+                <div className="font-semibold text-sm text-blue-900">{selectedBusiness.name}</div>
+                <div className="text-xs text-p-muted truncate">
+                  {selectedBusiness.city && `${selectedBusiness.city}, `}
+                  {selectedBusiness.state}
+                </div>
+              </div>
+              <div className="flex items-center gap-3 text-xs">
+                <span className="pill bg-gray-100 text-gray-600 border-gray-300">Grid —%</span>
+                <span className="pill bg-gray-100 text-gray-600 border-gray-300">Best —</span>
+                <span className="pill bg-gray-100 text-gray-600 border-gray-300">Avg —</span>
+              </div>
+            </div>
+          </li>
+        )}
         {businesses.map((biz) => {
           const isActive = activeEntityId === (biz.placeId ?? biz.id);
           return (
@@ -1876,6 +1969,15 @@ const GeoInsightsPanel = ({
   );
 };
 
+// Helper component to fit map bounds
+const MapFitBounds = ({ bounds }: { bounds: LatLngBoundsExpression }) => {
+  const map = useMap();
+  useEffect(() => {
+    map.fitBounds(bounds, { padding: [50, 50] });
+  }, [map, bounds]);
+  return null;
+};
+
 const GeoGridMapPanel = ({
   cells,
   params,
@@ -1891,6 +1993,7 @@ const GeoGridMapPanel = ({
   activeTargetName: string;
   activeTargetPlaceId: string;
 }) => {
+  console.log("[GeoGridMapPanel] Rendering with", cells.length, 'cells, keyword:', params.keyword, ', isLoading:', isLoading);
   const bounds = useMemo(() =>
     getRadiusBounds(params.center_lat, params.center_lng, Math.max(params.radius_km, 0.5)),
   [params.center_lat, params.center_lng, params.radius_km]);
@@ -1911,6 +2014,7 @@ const GeoGridMapPanel = ({
           scrollWheelZoom={false}
           className="leaflet-map"
         >
+          <MapFitBounds bounds={bounds} />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -1919,6 +2023,7 @@ const GeoGridMapPanel = ({
             cells.map((cell) => {
               const variant = getRankVariant(cell.rank ?? null, cell.targetFound);
               const icon = getRankMarkerIcon(cell.rank, variant, cell.targetFound);
+              console.log(`[GeoGridMapPanel] Rendering marker for cell ${cell.row},${cell.col} at [${cell.lat}, ${cell.lng}]`);
               return (
                 <Marker key={`map-cell-${cell.row}-${cell.col}`} position={[cell.lat, cell.lng]} icon={icon}>
                   <Tooltip direction="top" offset={[0, -10]} opacity={0.9} permanent={false}>

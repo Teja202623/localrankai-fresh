@@ -271,7 +271,7 @@ router.get('/rankings/grid', async (req: Request, res: Response) => {
 
     const response = {
       tenantId,
-      keyword,
+      keyword: keywordStr,
       targetName: target_name,
       targetPlaceId: target_place_id || undefined,
       gridSize,

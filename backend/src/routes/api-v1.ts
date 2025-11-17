@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express'
-import { initDataForSEOService } from '../services/dataforseo.js'
+import { initDataForSEOService, getDataForSEOService } from '../services/dataforseo.js'
 
 const router = Router()
 
@@ -752,6 +752,8 @@ router.get('/business/search', async (req: Request, res: Response) => {
     console.log(`[Business Search] Searching for "${searchQuery}" in ${location}`);
 
     // Ensure DataForSEO service is initialized
+    ensureDataForSEOInitialized();
+
     let dataseoService;
     try {
       dataseoService = getDataForSEOService();

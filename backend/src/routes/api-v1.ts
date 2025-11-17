@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express'
 import { initDataForSEOService, getDataForSEOService } from '../services/dataforseo.js'
+import { searchBusinessesViaPlacesAPI } from '../services/googleBusinessSearch.service.js'
 
 const router = Router()
 
@@ -731,12 +732,12 @@ router.post('/reviews/campaign', async (req: Request, res: Response) => {
 
 /**
  * GET /api/v1/business/search
- * Search for business information using DataForSEO API
- * Query params: q or query (search query), location (optional, defaults to Melbourne, Australia)
+ * Search for business information using Google Places API
+ * Query params: q or query (search query), location (optional, defaults to Australia)
  */
 router.get('/business/search', async (req: Request, res: Response) => {
   try {
-    const { q, query, location = 'Melbourne, Australia' } = req.query;
+    const { q, query, location = 'Australia' } = req.query;
     const searchQuery = typeof q === 'string' ? q : (typeof query === 'string' ? query : '');
 
     // Validate search query
@@ -751,73 +752,24 @@ router.get('/business/search', async (req: Request, res: Response) => {
 
     console.log(`[Business Search] Searching for "${searchQuery}" in ${location}`);
 
-    // Ensure DataForSEO service is initialized
-    ensureDataForSEOInitialized();
-
-    let dataseoService;
-    try {
-      dataseoService = getDataForSEOService();
-    } catch (initError) {
-      console.warn('[Business Search] DataForSEO service not available:', initError instanceof Error ? initError.message : 'Unknown error');
-      return res.json({
-        success: true,
-        query: searchQuery,
-        count: 0,
-        results: []
-      });
-    }
-
-    // Parse location to get coordinates (default to Melbourne, Australia)
-    const locationCoordinates = getLocationCoordinates(location as string);
-    console.log(`[Business Search] Using coordinates: ${locationCoordinates.lat}, ${locationCoordinates.lng}`);
-
-    // Call DataForSEO to get business results
-    const dataForSEOResults = await dataseoService.getLocalSearchResults(
+    // Call Google Places API to search for businesses
+    const results = await searchBusinessesViaPlacesAPI(
       searchQuery,
-      locationCoordinates,
-      10, // radius in km
-      'en', // language
-      'desktop' // device
+      typeof location === 'string' ? location : 'Australia'
     );
 
-    console.log(`[Business Search] DataForSEO returned ${dataForSEOResults.length} results`);
-
-    // Transform DataForSEO results to match BusinessSearchResult interface
-    const transformedResults = dataForSEOResults.map((result, index) => {
-      // Parse address to extract city, state, country, postal code
-      const addressParts = parseAddress(result.address || '');
-
-      return {
-        id: result.placeId || `biz_${Date.now()}_${index}`,
-        name: result.title || 'Unknown Business',
-        address: result.address || '',
-        city: addressParts.city,
-        state: addressParts.state,
-        country: addressParts.country,
-        postalCode: addressParts.postalCode,
-        phoneNumber: undefined,
-        websiteUrl: result.url || undefined,
-        latitude: result.lat || undefined,
-        longitude: result.lng || undefined,
-        rating: undefined,
-        reviewCount: undefined,
-        businessType: undefined,
-        photoCount: undefined,
-        currentlyOpen: undefined
-      };
-    });
+    console.log(`[Business Search] Google Places API returned ${results.length} results`);
 
     res.json({
       success: true,
       query: searchQuery,
-      count: transformedResults.length,
-      results: transformedResults
+      count: results.length,
+      results: results
     });
 
   } catch (error) {
     console.error('[Business Search] Error during search:', error);
 
-    const message = error instanceof Error ? error.message : 'Unknown error';
     const searchQuery = typeof req.query.q === 'string' ? req.query.q : (typeof req.query.query === 'string' ? req.query.query : '');
 
     // Return graceful error response

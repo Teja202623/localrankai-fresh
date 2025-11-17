@@ -946,25 +946,31 @@ const GeoGridTab = ({
 
   // Handle business search input change with debounced API call to Google Places
   const handleBusinessSearchChange = (value: string) => {
+    console.log("[handleBusinessSearchChange] Input value:", value);
     setSearchInput(value);
     setShowDropdown(true);
 
     if (searchTimeoutRef.current) {
+      console.log("[handleBusinessSearchChange] Clearing previous timeout");
       clearTimeout(searchTimeoutRef.current);
     }
 
     if (!value.trim()) {
+      console.log("[handleBusinessSearchChange] Empty value, clearing results");
       setSearchResults([]);
       return;
     }
 
     setIsSearching(true);
+    console.log("[handleBusinessSearchChange] Setting timeout for API call...");
     searchTimeoutRef.current = setTimeout(async () => {
+      console.log("[handleBusinessSearchChange] Timeout fired, calling mutateAsync with:", value);
       try {
         const results = await businessSearchMutation.mutateAsync({
           query: value,
           location: "Australia",
         });
+        console.log("[handleBusinessSearchChange] Got results:", results);
         setSearchResults(results);
       } catch (error) {
         console.error("Business search error:", error);

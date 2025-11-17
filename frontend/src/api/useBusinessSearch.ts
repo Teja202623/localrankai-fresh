@@ -27,11 +27,18 @@ interface SearchBusinessesParams {
 }
 
 const searchBusinesses = async (params: SearchBusinessesParams): Promise<BusinessSearchResult[]> => {
-  const response = await apiClient.get<{ success: boolean; count: number; results: BusinessSearchResult[] }>(
-    "/api/v1/business/search",
-    { params: { query: params.query, location: params.location || "Australia" } }
-  );
-  return response.data.results;
+  console.log("[searchBusinesses] Called with params:", params);
+  try {
+    const response = await apiClient.get<{ success: boolean; count: number; results: BusinessSearchResult[] }>(
+      "/api/v1/business/search",
+      { params: { query: params.query, location: params.location || "Australia" } }
+    );
+    console.log("[searchBusinesses] Response received:", response.data);
+    return response.data.results;
+  } catch (error) {
+    console.error("[searchBusinesses] Error calling API:", error);
+    throw error;
+  }
 };
 
 export const useBusinessSearch = () => {

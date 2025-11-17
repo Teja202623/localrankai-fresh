@@ -1124,6 +1124,8 @@ const GeoGridTab = ({
               onFocus={() => searchInput && searchResults.length > 0 && setShowDropdown(true)}
               placeholder="e.g. Pizza Palace"
               autoComplete="off"
+              data-lpignore="true"
+              data-form-type="other"
             />
             {isSearching && (
               <div className="absolute right-2 top-8 text-xs text-p-muted">Searching...</div>
@@ -1177,6 +1179,8 @@ const GeoGridTab = ({
               onChange={(event) => updateField("keyword", event.target.value)}
               placeholder="e.g. pizza delivery near me"
               autoComplete="off"
+              data-lpignore="true"
+              data-form-type="other"
             />
           </div>
           <div className="flex flex-col gap-1">
@@ -1189,6 +1193,8 @@ const GeoGridTab = ({
               value={params.grid_size}
               onChange={(event) => updateField("grid_size", event.target.value)}
               autoComplete="off"
+              data-lpignore="true"
+              data-form-type="other"
             >
               {[3, 5].map((size) => (
                 <option key={size} value={size}>
@@ -1209,6 +1215,8 @@ const GeoGridTab = ({
               value={params.radius_km}
               onChange={(event) => updateField("radius_km", event.target.value)}
               autoComplete="off"
+              data-lpignore="true"
+              data-form-type="other"
             />
           </div>
         </div>

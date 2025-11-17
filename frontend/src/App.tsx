@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useRef, type Dispatch, type SetStateAction } from "react";
-import { MapContainer, TileLayer, Marker, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Tooltip } from "react-leaflet";
+import { useMap } from "react-leaflet/hooks";
 import L, { type LatLngBoundsExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./App.css";
@@ -332,7 +333,7 @@ function App() {
 
   const dismissCampaignMessage = () => setCampaignMessage(null);
 
-  const handleInsightCTAClick = (action: string, insightTitle: string) => {
+  const handleInsightCTAClick = (action: string, _insightTitle: string) => {
     // Route to appropriate page based on action
     switch (action) {
       case 'create-optimization-plan':
@@ -1973,7 +1974,14 @@ const GeoInsightsPanel = ({
 const MapFitBounds = ({ bounds }: { bounds: LatLngBoundsExpression }) => {
   const map = useMap();
   useEffect(() => {
-    map.fitBounds(bounds, { padding: [50, 50] });
+    if (map && bounds) {
+      // Use larger padding to ensure all markers are visible with some breathing room
+      map.fitBounds(bounds, {
+        padding: [60, 60],
+        maxZoom: 15,  // Prevent zooming in too much
+        animate: false  // Don't animate to avoid jitter
+      });
+    }
   }, [map, bounds]);
   return null;
 };
@@ -1994,9 +2002,29 @@ const GeoGridMapPanel = ({
   activeTargetPlaceId: string;
 }) => {
   console.log("[GeoGridMapPanel] Rendering with", cells.length, 'cells, keyword:', params.keyword, ', isLoading:', isLoading);
-  const bounds = useMemo(() =>
-    getRadiusBounds(params.center_lat, params.center_lng, Math.max(params.radius_km, 0.5)),
-  [params.center_lat, params.center_lng, params.radius_km]);
+
+  // Calculate bounds from actual grid cells if available, otherwise use radius-based bounds
+  const bounds = useMemo(() => {
+    if (cells.length > 0) {
+      const lats = cells.map(c => c.lat);
+      const lngs = cells.map(c => c.lng);
+      const minLat = Math.min(...lats);
+      const maxLat = Math.max(...lats);
+      const minLng = Math.min(...lngs);
+      const maxLng = Math.max(...lngs);
+
+      // Add padding to the bounds (2% expansion)
+      const latPadding = (maxLat - minLat) * 0.02;
+      const lngPadding = (maxLng - minLng) * 0.02;
+
+      return [
+        [minLat - latPadding, minLng - lngPadding],
+        [maxLat + latPadding, maxLng + lngPadding],
+      ] as LatLngBoundsExpression;
+    }
+    return getRadiusBounds(params.center_lat, params.center_lng, Math.max(params.radius_km, 0.5));
+  }, [cells, params.center_lat, params.center_lng, params.radius_km]);
+
   const mapKey = `${params.center_lat}-${params.center_lng}-${params.radius_km}`;
 
   return (

@@ -35,7 +35,6 @@ if (fs.existsSync(envPath)) {
 import prospectsRouter from './routes/prospects.js';
 import companiesRouter from './routes/companies.js';
 import keywordsRouter from './routes/keywords.js';
-import rankingsRouter from './routes/rankings.js';
 import geoGridsRouter from './routes/geoGrids.js';
 import competitorRankingsRouter from './routes/competitorRankings.js';
 import rankingTrackerRouter from './routes/rankingTracker.js';
@@ -74,7 +73,6 @@ app.get('/', (req: Request, res: Response) => {
 app.use('/api/companies', companiesRouter);
 app.use('/api/prospects', prospectsRouter);
 app.use('/api/keywords', keywordsRouter);
-app.use('/api/rankings', rankingsRouter);
 app.use('/api/geo-grids', geoGridsRouter);
 app.use('/api/competitor-rankings', competitorRankingsRouter);
 app.use('/api/ranking-tracker', rankingTrackerRouter);

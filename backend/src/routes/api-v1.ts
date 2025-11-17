@@ -3,12 +3,20 @@ import { initDataForSEOService } from '../services/dataforseo.js'
 
 const router = Router()
 
-// Initialize DataForSEO service
+// Lazy initialize DataForSEO service (will be initialized on first request)
 let dataseoService: any = null;
-try {
-  dataseoService = initDataForSEOService();
-} catch (error) {
-  console.warn('[API-v1] DataForSEO service not available, will use fallback mock data:', error instanceof Error ? error.message : error);
+let initAttempted = false;
+
+function ensureDataForSEOInitialized() {
+  if (initAttempted) return;
+  initAttempted = true;
+
+  try {
+    dataseoService = initDataForSEOService();
+    console.log('[API-v1] DataForSEO service initialized successfully');
+  } catch (error) {
+    console.warn('[API-v1] DataForSEO service not available, will use fallback mock data:', error instanceof Error ? error.message : error);
+  }
 }
 
 /**
@@ -105,6 +113,9 @@ const getCompetitorsByKeyword = (keyword: string): Array<{ title: string; placeI
 
 router.get('/rankings/grid', async (req: Request, res: Response) => {
   try {
+    // Ensure DataForSEO service is initialized
+    ensureDataForSEOInitialized();
+
     const {
       keyword = 'plumber werribee',
       center_lat = -37.905,

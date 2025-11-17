@@ -46,7 +46,8 @@ const PORT = process.env.PORT || 3001;
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+// Increase JSON payload limit to handle large geo-grid data in insights endpoint
+app.use(express.json({ limit: '10mb' }));
 
 // Health check endpoint
 app.get('/health', (req: Request, res: Response) => {

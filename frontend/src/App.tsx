@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useState, useRef, useCallback, type Dispatch, type SetStateAction } from "react";
 import { MapContainer, TileLayer, Marker, Tooltip } from "react-leaflet";
 import { useMap } from "react-leaflet/hooks";
 import L, { type LatLngBoundsExpression } from "leaflet";
@@ -331,10 +331,12 @@ function App() {
     }
   };
 
-  const handleRegenerateInsightsFromGeoGrid = async () => {
-    if (!geoGridData) {
+  // Memoized callback for regenerating insights from geo-grid
+  const handleRegenerateInsightsFromGeoGrid = useCallback(async () => {
+    if (!geoGridData?.grid || geoGridData.grid.length === 0 || !gridParams.target_name) {
       return;
     }
+
     try {
       await regenerateInsightsFromGeoGrid({
         gridData: geoGridData,
@@ -343,13 +345,15 @@ function App() {
     } catch (error) {
       console.error('Error regenerating insights from geo-grid:', error);
     }
-  };
+  }, [geoGridData, gridParams.target_name, regenerateInsightsFromGeoGrid]);
 
   // Auto-generate insights when geo-grid data is loaded
   useEffect(() => {
-    if (geoGridData?.grid && geoGridData.grid.length > 0 && gridParams.target_name) {
-      handleRegenerateInsightsFromGeoGrid();
+    if (!geoGridData?.grid || geoGridData.grid.length === 0 || !gridParams.target_name) {
+      return;
     }
+
+    handleRegenerateInsightsFromGeoGrid();
   }, [geoGridData, gridParams.target_name, handleRegenerateInsightsFromGeoGrid]);
 
   return (

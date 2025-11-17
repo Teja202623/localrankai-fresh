@@ -295,9 +295,11 @@ describe('API v1 Routes - Integration Tests', () => {
       if (response.body.length > 0) {
         const insight = response.body[0];
         expect(insight).toHaveProperty('id');
-        expect(insight).toHaveProperty('type');
+        expect(insight).toHaveProperty('title');
+        expect(insight).toHaveProperty('body');
+        expect(insight).toHaveProperty('urgency');
         expect(typeof insight.id).toBe('string');
-        expect(typeof insight.type).toBe('string');
+        expect(typeof insight.title).toBe('string');
       }
     });
   });

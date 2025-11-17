@@ -44,6 +44,22 @@ router.get('/rankings', async (req: Request, res: Response) => {
  * Get geo-grid ranking data with proper GeoGridCell structure
  * Query params: keyword, center_lat, center_lng, grid_size, radius_km, device, target_name, target_place_id
  */
+// Mock competitor data for generating realistic business rankings
+const mockCompetitors = [
+  { title: 'Royal Plumbing Services', placeId: 'place_royal', url: 'https://royalplumbing.com.au', address: '123 Main St, Werribee' },
+  { title: 'Emergency Plumbing Pro', placeId: 'place_emergency', url: 'https://emergencyplumbing.com.au', address: '456 Chapel St, Prahran' },
+  { title: 'Expert Plumbers Melbourne', placeId: 'place_expert', url: 'https://expertplumbers.com.au', address: '789 Collins St, Melbourne' },
+  { title: 'Fast Plumbing Solutions', placeId: 'place_fast', url: 'https://fastplumbing.com.au', address: '321 Queen St, Southbank' },
+  { title: 'Reliable Plumbing Group', placeId: 'place_reliable', url: 'https://reliableplumbing.com.au', address: '654 Bourke St, Docklands' },
+  { title: 'Local Plumbing Works', placeId: 'place_local', url: 'https://localplumbing.com.au', address: '987 High St, Northcote' },
+  { title: 'Professional Plumbing Co', placeId: 'place_professional', url: 'https://professionalplumbing.com.au', address: '159 Swanston St, Carlton' },
+  { title: 'Quality Plumbing Services', placeId: 'place_quality', url: 'https://qualityplumbing.com.au', address: '753 Market St, South Melbourne' },
+  { title: 'Melbourne Plumbing Experts', placeId: 'place_melb_experts', url: 'https://melbourneplumbing.com.au', address: '852 Elizabeth St, Melbourne' },
+  { title: '24/7 Plumbing Repairs', placeId: 'place_24_7', url: 'https://24_7plumbing.com.au', address: '456 Lonsdale St, Melbourne' },
+  { title: 'Werribee Plumbing Pros', placeId: 'place_werribee', url: 'https://werribeeplumbing.com.au', address: '321 High St, Werribee' },
+  { title: 'Rapid Response Plumbing', placeId: 'place_rapid', url: 'https://rapidresponse.com.au', address: '789 St Kilda Rd, St Kilda' },
+];
+
 router.get('/rankings/grid', async (req: Request, res: Response) => {
   try {
     const {
@@ -80,9 +96,45 @@ router.get('/rankings/grid', async (req: Request, res: Response) => {
         const cellLat = centerLat + offsetLat;
         const cellLng = centerLng + offsetLng;
 
-        // Generate mock ranking data
-        const isTargetFound = Math.random() > 0.4; // 60% chance to find target
-        const rank = isTargetFound ? Math.floor(Math.random() * 25) + 1 : null;
+        // Generate ranking items for this cell (5-8 competitors per cell)
+        const itemsCount = Math.floor(Math.random() * 4) + 5; // 5-8 items
+        const items: any[] = [];
+        const selectedCompetitors = new Set<number>();
+
+        // Ensure we always include the target business if it exists
+        const targetNameStr = typeof target_name === 'string' ? target_name : 'Royal Plumbing';
+        const targetIndex = mockCompetitors.findIndex(c => c.title.includes(targetNameStr));
+        if (targetIndex >= 0) {
+          selectedCompetitors.add(targetIndex);
+        }
+
+        // Add random competitors until we have enough
+        while (selectedCompetitors.size < itemsCount && selectedCompetitors.size < mockCompetitors.length) {
+          selectedCompetitors.add(Math.floor(Math.random() * mockCompetitors.length));
+        }
+
+        // Create ranking items
+        const sortedIndices = Array.from(selectedCompetitors).sort();
+        sortedIndices.forEach((index, position) => {
+          const competitor = mockCompetitors[index];
+          const rankAbsolute = position + 1 + Math.floor(Math.random() * 5); // Rank 1-25
+
+          items.push({
+            title: competitor.title,
+            placeId: competitor.placeId,
+            rankAbsolute,
+            rankGroup: rankAbsolute <= 10 ? Math.ceil(rankAbsolute / 3) : null,
+            url: competitor.url,
+            address: competitor.address,
+            lat: cellLat + (Math.random() - 0.5) * 0.01,
+            lng: cellLng + (Math.random() - 0.5) * 0.01
+          });
+        });
+
+        // Determine if target was found and its rank
+        const targetItem = items.find((item: any) => targetNameStr && item.title.toLowerCase().includes(targetNameStr.toLowerCase()));
+        const isTargetFound = !!targetItem;
+        const rank = isTargetFound ? targetItem.rankAbsolute : null;
 
         grid.push({
           row,
@@ -91,9 +143,10 @@ router.get('/rankings/grid', async (req: Request, res: Response) => {
           lng: cellLng,
           rank,
           targetFound: isTargetFound,
-          topTitle: !isTargetFound ? 'Top Competitor' : undefined,
-          topRank: !isTargetFound ? Math.floor(Math.random() * 10) + 1 : undefined,
-          items: []
+          topTitle: !isTargetFound ? items[0]?.title : undefined,
+          topUrl: !isTargetFound ? items[0]?.url : undefined,
+          topRank: !isTargetFound ? items[0]?.rankAbsolute : undefined,
+          items
         });
 
         cellId++;

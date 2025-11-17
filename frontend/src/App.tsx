@@ -273,35 +273,10 @@ function App() {
   // Trigger refetch when shouldRefetch flag changes (after gridParams are updated)
   useEffect(() => {
     if (shouldRefetch) {
-      console.log("[App.tsx useEffect] Refetching after gridParams update with keyword:", gridParams.keyword);
       refetchGeoGrid();
       setShouldRefetch(false);
     }
   }, [shouldRefetch, gridParams.keyword, refetchGeoGrid]);
-
-  // Monitor geoGridData updates
-  useEffect(() => {
-    console.log("[App.tsx] geoGridData updated from hook:", {
-      gridCount: geoGridData?.grid?.length ?? 0,
-      gridSize: geoGridData?.gridSize,
-      keyword: geoGridData?.keyword,
-      isLoading: geoGridLoading,
-      isFetching: geoGridFetching,
-      geoGridDataExists: !!geoGridData,
-      fullData: geoGridData,
-    });
-  }, [geoGridData, geoGridLoading, geoGridFetching]);
-
-  // Debug: Log when passing to GeoGridTab
-  useEffect(() => {
-    if (activeTab === "geo-grid") {
-      console.log("[App.tsx] About to render GeoGridTab with:", {
-        dataExists: !!geoGridData,
-        gridCount: geoGridData?.grid?.length ?? 0,
-        dataValue: geoGridData,
-      });
-    }
-  }, [geoGridData, activeTab]);
 
   const [campaignMessage, setCampaignMessage] = useState<string | null>(null);
   const [selectedBusiness, setSelectedBusiness] = useState<BusinessSearchResult | null>(null);
@@ -466,7 +441,6 @@ function App() {
             // When Run Scan is clicked, sync the temporary keyword to grid params
             // This prevents auto-triggering DataForSEO API on every keystroke
             if (tempKeywordValue !== undefined) {
-              console.log("[App.tsx onRefresh] Updating params with keyword:", tempKeywordValue);
               setGridParams(prev => ({
                 ...prev,
                 keyword: tempKeywordValue
@@ -475,7 +449,6 @@ function App() {
               setShouldRefetch(true);
             } else {
               // Just refetch with current params if no keyword value provided
-              console.log("[App.tsx onRefresh] Refetching without keyword update");
               refetchGeoGrid();
             }
           }}
@@ -925,18 +898,6 @@ const GeoGridTab = ({
   selectedBusiness,
   setSelectedBusiness,
 }: GeoGridTabProps) => {
-  // Log when data prop is received
-  useEffect(() => {
-    console.log("[GeoGridTab] Received data prop:", {
-      gridCount: data?.grid?.length ?? 0,
-      gridSize: data?.gridSize,
-      keyword: data?.keyword,
-      isLoading,
-      isRefreshing,
-      fullData: data,
-    });
-  }, [data, isLoading, isRefreshing]);
-
   const geoCells = data?.grid ?? [];
   const totalCells = params.grid_size * params.grid_size;
   const businesses = useMemo(() => aggregateBusinessList(geoCells, totalCells), [geoCells, totalCells]);
@@ -994,9 +955,7 @@ const GeoGridTab = ({
   }, []);
 
   const displayCells = useMemo(() => {
-    const result = mapCellsForEntity(geoCells, activeEntity);
-    console.log("[displayCells] useMemo recalculated:", result.length, "cells, activeEntity:", activeEntity?.title, "geoCells:", geoCells.length);
-    return result;
+    return mapCellsForEntity(geoCells, activeEntity);
   }, [geoCells, activeEntity]);
 
   // Grid-wide stats (unfiltered) - used for the "Your Rankings for..." section that should stay constant
@@ -1013,32 +972,25 @@ const GeoGridTab = ({
 
   // Handle business search input change with debounced API call to Google Places
   const handleBusinessSearchChange = (value: string) => {
-    console.log("[handleBusinessSearchChange] Input value:", value);
     setSearchInput(value);
     setShowDropdown(true);
-    console.log("[handleBusinessSearchChange] Set showDropdown to true");
 
     if (searchTimeoutRef.current) {
-      console.log("[handleBusinessSearchChange] Clearing previous timeout");
       clearTimeout(searchTimeoutRef.current);
     }
 
     if (!value.trim()) {
-      console.log("[handleBusinessSearchChange] Empty value, clearing results");
       setSearchResults([]);
       return;
     }
 
     setIsSearching(true);
-    console.log("[handleBusinessSearchChange] Setting timeout for API call...");
     searchTimeoutRef.current = setTimeout(async () => {
-      console.log("[handleBusinessSearchChange] Timeout fired, calling mutateAsync with:", value);
       try {
         const results = await businessSearchMutation.mutateAsync({
           query: value,
           location: "Australia",
         });
-        console.log("[handleBusinessSearchChange] Got results:", results);
         setSearchResults(results);
       } catch (error) {
         console.error("Business search error:", error);
@@ -1212,10 +1164,7 @@ const GeoGridTab = ({
               <div
                 className="absolute top-full left-0 right-0 mt-1 bg-white border border-p-border rounded shadow-lg z-50 max-h-96 overflow-y-auto"
                 onMouseDown={(e) => e.preventDefault()}
-                onMouseEnter={() => {
-                  console.log("[Dropdown] Mouse entered dropdown");
-                  setShowDropdown(true);
-                }}
+                onMouseEnter={() => setShowDropdown(true)}
               >
                 {searchResults.slice(0, 8).map((business) => (
                   <div
@@ -2001,8 +1950,6 @@ const GeoGridMapPanel = ({
   activeTargetName: string;
   activeTargetPlaceId: string;
 }) => {
-  console.log("[GeoGridMapPanel] Rendering with", cells.length, 'cells, keyword:', params.keyword, ', isLoading:', isLoading);
-
   // Calculate bounds from actual grid cells if available, otherwise use radius-based bounds
   const bounds = useMemo(() => {
     if (cells.length > 0) {
@@ -2051,7 +1998,6 @@ const GeoGridMapPanel = ({
             cells.map((cell) => {
               const variant = getRankVariant(cell.rank ?? null, cell.targetFound);
               const icon = getRankMarkerIcon(cell.rank, variant, cell.targetFound);
-              console.log(`[GeoGridMapPanel] Rendering marker for cell ${cell.row},${cell.col} at [${cell.lat}, ${cell.lng}]`);
               return (
                 <Marker key={`map-cell-${cell.row}-${cell.col}`} position={[cell.lat, cell.lng]} icon={icon}>
                   <Tooltip direction="top" offset={[0, -10]} opacity={0.9} permanent={false}>

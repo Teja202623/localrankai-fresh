@@ -345,6 +345,13 @@ function App() {
     }
   };
 
+  // Auto-generate insights when geo-grid data is loaded
+  useEffect(() => {
+    if (geoGridData?.grid && geoGridData.grid.length > 0 && gridParams.target_name) {
+      handleRegenerateInsightsFromGeoGrid();
+    }
+  }, [geoGridData, gridParams.target_name, handleRegenerateInsightsFromGeoGrid]);
+
   return (
     <div className="layout text-brand-text font-inter">
       <aside className="sidebar">

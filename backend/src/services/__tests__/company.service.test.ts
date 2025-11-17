@@ -77,7 +77,7 @@ describe('CompanyService', () => {
 
       // Mock findUnique for existence check - set up to handle multiple calls
       let callCount = 0;
-      vi.mocked(prisma.company.findUnique).mockImplementation(async () => {
+      vi.mocked(prisma.company.findUnique).mockImplementation((async () => {
         callCount++;
         if (callCount === 1) {
           // First call: check if company exists
@@ -85,7 +85,7 @@ describe('CompanyService', () => {
         }
         // Subsequent calls: name uniqueness check (should not find another company with new name)
         return null as any;
-      });
+      }) as any);
       // Mock update call
       vi.mocked(prisma.company.update).mockResolvedValue(mockUpdatedCompany as any);
 

@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from 'express'
 import { initDataForSEOService, getDataForSEOService } from '../services/dataforseo.js'
 import { searchBusinessesViaPlacesAPI } from '../services/googleBusinessSearch.service.js'
+import { regenerateInsightsFromLiveData } from '../services/insightsLiveData.service.js'
 
 const router = Router()
 
@@ -485,23 +486,24 @@ router.get('/insights/business-summary', async (req: Request, res: Response) => 
 /**
  * POST /api/v1/insights/from-geogrid
  * Generate insights from geo-grid data
+ * Body: { gridData: GeoGridResponse, targetBusinessName: string }
  */
 router.post('/insights/from-geogrid', async (req: Request, res: Response) => {
   try {
-    const { data } = req.body
+    const { gridData, targetBusinessName } = req.body
 
-    res.json({
-      success: true,
-      insights: [
-        {
-          location: 'Melbourne CBD',
-          insight: 'Strong performance in CBD area',
-          rank: 5
-        }
-      ]
-    })
+    // Validate required fields
+    if (!gridData || !targetBusinessName) {
+      return res.status(400).json({
+        error: 'Missing required fields',
+        required: ['gridData', 'targetBusinessName']
+      })
+    }
+
+    const insights = await regenerateInsightsFromLiveData(gridData, targetBusinessName)
+    res.status(202).json({ count: insights.length, insights })
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error'
+    const message = error instanceof Error ? error.message : String(error)
     res.status(500).json({ error: message })
   }
 })

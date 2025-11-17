@@ -90,15 +90,18 @@ export class DataForSEOService {
       console.log(`[DataForSEO] Fetching real results for "${keyword}" at ${location.lat}, ${location.lng}`);
 
       // Use Google Local Pack endpoint
+      // DataForSEO API v3 requires an array of tasks
       const response = await axios.post(
         `${this.credentials.baseUrl}/serp/google/local_pack`,
-        {
-          keyword,
-          location_coordinate: `${location.lat},${location.lng}`,
-          language_name: language,
-          country_code: country,
-          depth: 20, // Get top 20 results
-        },
+        [
+          {
+            keyword,
+            location_coordinate: `${location.lat},${location.lng}`,
+            language_name: language,
+            country_code: country,
+            depth: 20, // Get top 20 results
+          }
+        ],
         {
           auth: {
             username: this.credentials.login,

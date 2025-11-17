@@ -731,208 +731,196 @@ router.post('/reviews/campaign', async (req: Request, res: Response) => {
 
 /**
  * GET /api/v1/business/search
- * Search for business information
- * Query params: q (search query), location (optional)
+ * Search for business information using DataForSEO API
+ * Query params: q or query (search query), location (optional, defaults to Melbourne, Australia)
  */
 router.get('/business/search', async (req: Request, res: Response) => {
   try {
-    const { q, query, location = 'Australia' } = req.query;
+    const { q, query, location = 'Melbourne, Australia' } = req.query;
     const searchQuery = typeof q === 'string' ? q : (typeof query === 'string' ? query : '');
 
-    // Comprehensive mock business database with various service types
-    const allBusinesses = [
-      // Plumbing businesses
-      {
-        id: 'biz_1',
-        name: 'Royal Plumbing Services',
-        category: 'Plumbing',
-        location: 'Melbourne, VIC',
-        city: 'Melbourne',
-        state: 'VIC',
-        country: 'Australia',
-        postalCode: '3000',
-        rating: 4.6,
-        reviewCount: 184,
-        website: 'https://royalplumbing.example',
-        phoneNumber: '(03) 9123 4567',
-        address: '123 Queen St, Melbourne VIC 3000',
-        latitude: -37.8136,
-        longitude: 144.9631,
-        businessType: 'Plumbing Service'
-      },
-      {
-        id: 'biz_2',
-        name: 'Danzer\'s Plumbing & Gas',
-        category: 'Plumbing & Gas',
-        location: 'Melbourne, VIC',
-        city: 'Melbourne',
-        state: 'VIC',
-        country: 'Australia',
-        postalCode: '3000',
-        rating: 4.8,
-        reviewCount: 267,
-        website: 'https://danzersplumbing.example',
-        phoneNumber: '(03) 9456 7890',
-        address: '456 Market St, Melbourne VIC 3000',
-        latitude: -37.8142,
-        longitude: 144.9638,
-        businessType: 'Plumbing & Gas Service'
-      },
-      {
-        id: 'biz_3',
-        name: 'Emergency Plumbing Pro',
-        category: 'Emergency Plumbing',
-        location: 'Werribee, VIC',
-        city: 'Werribee',
-        state: 'VIC',
-        country: 'Australia',
-        postalCode: '3030',
-        rating: 4.5,
-        reviewCount: 156,
-        website: 'https://emergencyplumbing.example',
-        phoneNumber: '(03) 9876 5432',
-        address: '789 Chapel St, Werribee VIC 3030',
-        latitude: -37.9054,
-        longitude: 144.6611,
-        businessType: '24/7 Plumbing Service'
-      },
-      {
-        id: 'biz_4',
-        name: 'Expert Plumbers Melbourne',
-        category: 'Plumbing',
-        location: 'South Melbourne, VIC',
-        city: 'South Melbourne',
-        state: 'VIC',
-        country: 'Australia',
-        postalCode: '3205',
-        rating: 4.7,
-        reviewCount: 203,
-        website: 'https://expertplumbers.example',
-        phoneNumber: '(03) 9555 1234',
-        address: '321 Collins St, South Melbourne VIC 3205',
-        latitude: -37.8315,
-        longitude: 144.9542,
-        businessType: 'Residential Plumbing'
-      },
-      {
-        id: 'biz_5',
-        name: 'Fast Plumbing Solutions',
-        category: 'Plumbing',
-        location: 'Southbank, VIC',
-        city: 'Southbank',
-        state: 'VIC',
-        country: 'Australia',
-        postalCode: '3006',
-        rating: 4.4,
-        reviewCount: 129,
-        website: 'https://fastplumbing.example',
-        phoneNumber: '(03) 9666 7777',
-        address: '654 Bourke St, Southbank VIC 3006',
-        latitude: -37.8199,
-        longitude: 144.9675,
-        businessType: 'Commercial Plumbing'
-      },
-      // Electrical businesses
-      {
-        id: 'biz_6',
-        name: 'Power Electric Solutions',
-        category: 'Electrical',
-        location: 'Melbourne, VIC',
-        city: 'Melbourne',
-        state: 'VIC',
-        country: 'Australia',
-        postalCode: '3000',
-        rating: 4.7,
-        reviewCount: 198,
-        website: 'https://powerelectric.example',
-        phoneNumber: '(03) 9111 2222',
-        address: '159 Swanston St, Melbourne VIC 3000',
-        latitude: -37.8117,
-        longitude: 144.9639,
-        businessType: 'Electrical Services'
-      },
-      {
-        id: 'biz_7',
-        name: 'Melbourne Electrical Group',
-        category: 'Electrical',
-        location: 'Brunswick, VIC',
-        city: 'Brunswick',
-        state: 'VIC',
-        country: 'Australia',
-        postalCode: '3056',
-        rating: 4.6,
-        reviewCount: 174,
-        website: 'https://melbourneelectrical.example',
-        phoneNumber: '(03) 9333 4444',
-        address: '753 Elizabeth St, Brunswick VIC 3056',
-        latitude: -37.7670,
-        longitude: 144.9589,
-        businessType: 'Residential & Commercial Electrical'
-      },
-      // Cleaning businesses
-      {
-        id: 'biz_8',
-        name: 'Sparkling Clean Services',
-        category: 'Cleaning',
-        location: 'Melbourne, VIC',
-        city: 'Melbourne',
-        state: 'VIC',
-        country: 'Australia',
-        postalCode: '3000',
-        rating: 4.9,
-        reviewCount: 312,
-        website: 'https://sparklingclean.example',
-        phoneNumber: '(03) 9555 6666',
-        address: '852 Little Lonsdale St, Melbourne VIC 3000',
-        latitude: -37.8103,
-        longitude: 144.9613,
-        businessType: 'Professional Cleaning'
-      },
-      {
-        id: 'biz_9',
-        name: 'Professional House Cleaners',
-        category: 'Cleaning',
-        location: 'Fitzroy, VIC',
-        city: 'Fitzroy',
-        state: 'VIC',
-        country: 'Australia',
-        postalCode: '3065',
-        rating: 4.5,
-        reviewCount: 145,
-        website: 'https://profhouseclean.example',
-        phoneNumber: '(03) 9777 8888',
-        address: '456 Brunswick St, Fitzroy VIC 3065',
-        latitude: -37.7965,
-        longitude: 144.9830,
-        businessType: 'Residential Cleaning'
-      }
-    ];
-
-    // Filter businesses based on search query
-    let filteredResults = allBusinesses;
-
-    if (searchQuery && typeof searchQuery === 'string' && searchQuery.trim().length > 0) {
-      const normalizedQuery = searchQuery.toLowerCase().trim();
-      filteredResults = allBusinesses.filter((biz) => {
-        const searchableText = `${biz.name} ${biz.category} ${biz.businessType}`.toLowerCase();
-        return searchableText.includes(normalizedQuery);
+    // Validate search query
+    if (!searchQuery || searchQuery.trim().length === 0) {
+      return res.json({
+        success: true,
+        query: searchQuery,
+        count: 0,
+        results: []
       });
     }
 
-    // Sort by rating descending
-    filteredResults.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    console.log(`[Business Search] Searching for "${searchQuery}" in ${location}`);
+
+    // Ensure DataForSEO service is initialized
+    let dataseoService;
+    try {
+      dataseoService = getDataForSEOService();
+    } catch (initError) {
+      console.warn('[Business Search] DataForSEO service not available:', initError instanceof Error ? initError.message : 'Unknown error');
+      return res.json({
+        success: true,
+        query: searchQuery,
+        count: 0,
+        results: []
+      });
+    }
+
+    // Parse location to get coordinates (default to Melbourne, Australia)
+    const locationCoordinates = getLocationCoordinates(location as string);
+    console.log(`[Business Search] Using coordinates: ${locationCoordinates.lat}, ${locationCoordinates.lng}`);
+
+    // Call DataForSEO to get business results
+    const dataForSEOResults = await dataseoService.getLocalSearchResults(
+      searchQuery,
+      locationCoordinates,
+      10, // radius in km
+      'en', // language
+      'desktop' // device
+    );
+
+    console.log(`[Business Search] DataForSEO returned ${dataForSEOResults.length} results`);
+
+    // Transform DataForSEO results to match BusinessSearchResult interface
+    const transformedResults = dataForSEOResults.map((result, index) => {
+      // Parse address to extract city, state, country, postal code
+      const addressParts = parseAddress(result.address || '');
+
+      return {
+        id: result.placeId || `biz_${Date.now()}_${index}`,
+        name: result.title || 'Unknown Business',
+        address: result.address || '',
+        city: addressParts.city,
+        state: addressParts.state,
+        country: addressParts.country,
+        postalCode: addressParts.postalCode,
+        phoneNumber: undefined,
+        websiteUrl: result.url || undefined,
+        latitude: result.lat || undefined,
+        longitude: result.lng || undefined,
+        rating: undefined,
+        reviewCount: undefined,
+        businessType: undefined,
+        photoCount: undefined,
+        currentlyOpen: undefined
+      };
+    });
 
     res.json({
       success: true,
       query: searchQuery,
-      count: filteredResults.length,
-      results: filteredResults
+      count: transformedResults.length,
+      results: transformedResults
     });
+
   } catch (error) {
+    console.error('[Business Search] Error during search:', error);
+
     const message = error instanceof Error ? error.message : 'Unknown error';
-    res.status(500).json({ error: message });
+    const searchQuery = typeof req.query.q === 'string' ? req.query.q : (typeof req.query.query === 'string' ? req.query.query : '');
+
+    // Return graceful error response
+    res.json({
+      success: true,
+      query: searchQuery,
+      count: 0,
+      results: []
+    });
   }
-})
+});
+
+/**
+ * Helper function to get coordinates for a location
+ * Returns default Melbourne coordinates if location not recognized
+ */
+function getLocationCoordinates(location: string): { lat: number; lng: number } {
+  const normalizedLocation = location.toLowerCase().trim();
+
+  // Simple location mapping - in production, use a proper geocoding service
+  const locationMap: Record<string, { lat: number; lng: number }> = {
+    'melbourne': { lat: -37.8136, lng: 144.9631 },
+    'melbourne, australia': { lat: -37.8136, lng: 144.9631 },
+    'sydney': { lat: -33.8688, lng: 151.2093 },
+    'sydney, australia': { lat: -33.8688, lng: 151.2093 },
+    'brisbane': { lat: -27.4698, lng: 153.0251 },
+    'brisbane, australia': { lat: -27.4698, lng: 153.0251 },
+    'perth': { lat: -31.9505, lng: 115.8605 },
+    'perth, australia': { lat: -31.9505, lng: 115.8605 },
+    'adelaide': { lat: -34.9285, lng: 138.6007 },
+    'adelaide, australia': { lat: -34.9285, lng: 138.6007 },
+    'australia': { lat: -37.8136, lng: 144.9631 }, // Default to Melbourne
+  };
+
+  return locationMap[normalizedLocation] || { lat: -37.8136, lng: 144.9631 }; // Default to Melbourne
+}
+
+/**
+ * Helper function to parse address into components
+ * Attempts to extract city, state, country, and postal code from address string
+ */
+function parseAddress(address: string): {
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
+} {
+  const defaultResult = {
+    city: '',
+    state: '',
+    country: 'Australia',
+    postalCode: ''
+  };
+
+  if (!address) return defaultResult;
+
+  // Australian address format: "123 Street Name, City State PostalCode"
+  const parts = address.split(',').map(p => p.trim());
+
+  if (parts.length === 0) return defaultResult;
+
+  let city = '';
+  let state = '';
+  let postalCode = '';
+
+  // Last part often contains State and PostalCode
+  if (parts.length >= 2) {
+    const lastPart = parts[parts.length - 1];
+
+    // Extract postal code (4 digits in Australia)
+    const postalMatch = lastPart.match(/\b(\d{4})\b/);
+    if (postalMatch) {
+      postalCode = postalMatch[1];
+    }
+
+    // Extract state (VIC, NSW, QLD, etc.)
+    const stateMatch = lastPart.match(/\b(VIC|NSW|QLD|SA|WA|TAS|NT|ACT)\b/i);
+    if (stateMatch) {
+      state = stateMatch[1].toUpperCase();
+    }
+
+    // Second-to-last part is usually the city
+    if (parts.length >= 2) {
+      city = parts[parts.length - 2].replace(/\b(VIC|NSW|QLD|SA|WA|TAS|NT|ACT)\b/i, '').replace(/\d{4}/, '').trim();
+    }
+  } else if (parts.length === 1) {
+    // Single part, try to extract what we can
+    const singlePart = parts[0];
+    const postalMatch = singlePart.match(/\b(\d{4})\b/);
+    if (postalMatch) {
+      postalCode = postalMatch[1];
+    }
+    const stateMatch = singlePart.match(/\b(VIC|NSW|QLD|SA|WA|TAS|NT|ACT)\b/i);
+    if (stateMatch) {
+      state = stateMatch[1].toUpperCase();
+    }
+  }
+
+  return {
+    city: city || '',
+    state: state || '',
+    country: 'Australia',
+    postalCode: postalCode || ''
+  };
+}
 
 /**
  * POST /api/v1/insights/business-summary

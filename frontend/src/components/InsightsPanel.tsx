@@ -3,7 +3,6 @@ import type { Insight } from "../api/useInsights";
 interface InsightsPanelProps {
   insights: Insight[];
   isLoading?: boolean;
-  onCTAClick?: (action: string, insightTitle: string) => void;
 }
 
 const getUrgencyColor = (urgency?: string) => {
@@ -62,7 +61,7 @@ const getTriggerEmoji = (trigger?: string) => {
   }
 };
 
-export const InsightsPanel = ({ insights, isLoading = false, onCTAClick }: InsightsPanelProps) => {
+export const InsightsPanel = ({ insights, isLoading = false }: InsightsPanelProps) => {
   if (isLoading) {
     return (
       <div className="card p-6 space-y-4">
@@ -113,27 +112,6 @@ export const InsightsPanel = ({ insights, isLoading = false, onCTAClick }: Insig
           {/* Main body text */}
           <p className="text-xs leading-relaxed opacity-90 whitespace-pre-wrap">{insight.body}</p>
 
-          {/* Monetary impact (if available) */}
-          {insight.monetaryImpact && (
-            <div className="bg-white bg-opacity-50 rounded p-3 border-l-4 border-current">
-              <div className="text-xs font-semibold mb-1">💰 Financial Impact</div>
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div>
-                  <div className="opacity-70">Monthly</div>
-                  <div className="font-bold">
-                    ${insight.monetaryImpact.monthly.toLocaleString()}
-                  </div>
-                </div>
-                <div>
-                  <div className="opacity-70">Annually</div>
-                  <div className="font-bold">
-                    ${insight.monetaryImpact.annual.toLocaleString()}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* Evidence/references */}
           {insight.evidenceRefs && insight.evidenceRefs.length > 0 && (
             <div className="text-xs opacity-75 space-y-1 border-t border-current border-opacity-20 pt-3">
@@ -154,24 +132,6 @@ export const InsightsPanel = ({ insights, isLoading = false, onCTAClick }: Insig
             <div className="text-xs opacity-60 flex items-center gap-1">
               <span>{getTriggerEmoji(insight.psychologicalTrigger)}</span>
               <span className="capitalize">{insight.psychologicalTrigger.replace('_', ' ')}</span>
-            </div>
-          )}
-
-          {/* CTA Button */}
-          {insight.primaryCTA && (
-            <div className="pt-2">
-              <button
-                onClick={() => onCTAClick?.(insight.primaryCTA?.action || '', insight.title)}
-                className={`w-full text-xs font-semibold py-2 px-3 rounded transition-all ${
-                  insight.urgency === 'critical'
-                    ? 'bg-red-600 hover:bg-red-700 text-white'
-                    : insight.urgency === 'high'
-                    ? 'bg-orange-600 hover:bg-orange-700 text-white'
-                    : 'bg-blue-600 hover:bg-blue-700 text-white'
-                }`}
-              >
-                {insight.primaryCTA.text}
-              </button>
             </div>
           )}
         </div>

@@ -308,28 +308,6 @@ function App() {
 
   const dismissCampaignMessage = () => setCampaignMessage(null);
 
-  const handleInsightCTAClick = (action: string, _insightTitle: string) => {
-    // Route to appropriate page based on action
-    switch (action) {
-      case 'create-optimization-plan':
-        // TODO: Navigate to optimization plan creation page
-        break;
-      case 'view-ranking-analysis':
-        // TODO: Navigate to ranking analysis page
-        break;
-      case 'view-competitor-analysis':
-        // TODO: Navigate to competitor analysis page
-        break;
-      case 'claim-territory':
-      case 'defend-position':
-      case 'expand-dominance':
-        // These are handled by geography-specific insights
-        break;
-      case 'view-opportunity-map':
-        // TODO: Navigate to opportunity map
-        break;
-    }
-  };
 
   // Memoized callback for regenerating insights from geo-grid
   const handleRegenerateInsightsFromGeoGrid = useCallback(async () => {
@@ -439,7 +417,7 @@ function App() {
           isLoading={insightsLoading}
           onRegenerate={regenerateInsights}
           regenerating={regenerating}
-          onCTAClick={handleInsightCTAClick}
+          // CTA button removed
         />
         <GeoGridTab
           isActive={activeTab === "geo-grid"}
@@ -467,7 +445,7 @@ function App() {
           insightsLoading={insightsLoading}
           onRegenerateInsights={handleRegenerateInsightsFromGeoGrid}
           regeneratingInsights={regeneratingGeoGrid}
-          onCTAClick={handleInsightCTAClick}
+          // CTA button removed
           selectedBusiness={selectedBusiness}
           setSelectedBusiness={setSelectedBusiness}
         />
@@ -840,14 +818,12 @@ const InsightsTab = ({
   isLoading,
   regenerating,
   onRegenerate,
-  onCTAClick,
 }: {
   isActive: boolean;
   insights: Insight[];
   isLoading: boolean;
   regenerating: boolean;
   onRegenerate: () => Promise<unknown>;
-  onCTAClick?: (action: string, insightTitle: string) => void;
 }) => (
   <section id="insights" className={`tab polaris-page space-y-6 ${isActive ? "active" : ""}`}>
     <div className="flex items-center justify-between">
@@ -856,7 +832,7 @@ const InsightsTab = ({
         {regenerating ? "Generating..." : "Regenerate"}
       </button>
     </div>
-    <InsightsPanel insights={insights} isLoading={isLoading} onCTAClick={onCTAClick} />
+    <InsightsPanel insights={insights} isLoading={isLoading} />
   </section>
 );
 
@@ -883,7 +859,6 @@ type GeoGridTabProps = {
   insightsLoading: boolean;
   onRegenerateInsights: () => Promise<unknown>;
   regeneratingInsights: boolean;
-  onCTAClick?: (action: string, insightTitle: string) => void;
   selectedBusiness: BusinessSearchResult | null;
   setSelectedBusiness: Dispatch<SetStateAction<BusinessSearchResult | null>>;
 };
@@ -905,7 +880,6 @@ const GeoGridTab = ({
   insightsLoading,
   onRegenerateInsights,
   regeneratingInsights,
-  onCTAClick,
   selectedBusiness,
   setSelectedBusiness,
 }: GeoGridTabProps) => {
@@ -1537,7 +1511,7 @@ const GeoGridTab = ({
             {regeneratingInsights ? "Generating..." : "Regenerate"}
           </button>
         </div>
-        <InsightsPanel insights={insights} isLoading={insightsLoading} onCTAClick={onCTAClick} />
+        <InsightsPanel insights={insights} isLoading={insightsLoading} />
       </div>
     </section>
   );

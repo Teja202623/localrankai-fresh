@@ -1,4 +1,5 @@
 import { prisma } from './src/lib/prisma.js';
+import { seedMarketIntelligenceData } from './src/seeds/marketIntelligenceData.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
@@ -37,6 +38,8 @@ async function seed() {
     await prisma.prospect.deleteMany();
     await prisma.customer.deleteMany();
     await prisma.company.deleteMany();
+    await prisma.suburbPopulation.deleteMany();
+    await prisma.industryBenchmark.deleteMany();
 
     // Create sample companies
     const acmeServices = await prisma.company.create({
@@ -128,9 +131,15 @@ async function seed() {
       },
     });
 
-    console.log('✅ Seed completed successfully!');
+    console.log('✅ Sample data seeded!');
     console.log(`   Created 2 companies`);
     console.log(`   Created 3 prospects`);
+
+    // Seed comprehensive market intelligence data (all Australian suburbs)
+    await seedMarketIntelligenceData();
+
+    console.log('');
+    console.log('🎉 Database seed completed successfully!');
     process.exit(0);
   } catch (error) {
     console.error('❌ Seed failed:', error);

@@ -505,3 +505,70 @@ model CompetitorRanking {
   @@index([competitorName])
   @@map("competitor_rankings")
 }
+
+// ============================================================================
+// MARKET INTELLIGENCE DATA
+// ============================================================================
+
+/// SuburbPopulation model - ABS Census population data by suburb
+model SuburbPopulation {
+  id                String      @id @default(cuid())
+
+  // Location identifiers
+  suburbName        String      // e.g., "Werribee", "Carlton"
+  postcode          String?     // Postcode
+  state             String      // VIC, NSW, QLD, WA, SA, etc.
+
+  // Population data
+  population        Int         // Total population from census
+
+  // Source metadata
+  source            String      @default("ABS_2021_CENSUS")  // Where data came from
+  sourceYear        Int         @default(2021)               // Census year
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@unique([suburbName, state])
+  @@index([suburbName])
+  @@index([state])
+  @@index([postcode])
+  @@map("suburb_populations")
+}
+
+/// IndustryBenchmark model - Market benchmarks by industry and region
+model IndustryBenchmark {
+  id                String      @id @default(cuid())
+
+  // Industry classification
+  industry          String      // plumbing, electrical, locksmith, landscaper, hvac, etc.
+  region            String      // VIC, NSW, QLD, WA, SA, etc.
+
+  // Population benchmark
+  avgPopulationPerArea Float    // Average suburb population in region
+
+  // Lead volume benchmark
+  leadsPerCapita    Float       // Leads per person per week (e.g., 0.000167 = 1/6000)
+  leadsPerCapitaDisplay String  // Human readable (e.g., "1 per 6,000 weekly")
+
+  // Lead value
+  avgLeadValue      Int         // Average lead value in AUD
+
+  // Market competitiveness
+  competitorCaptureRate Float   // What % top 3 competitors capture (0-1, usually 0.75-0.80)
+
+  // Source and confidence
+  source            String?     // Where benchmark data came from
+  confidence        String      @default("medium")  // low, medium, high
+  notes             String?     // Additional notes about the benchmark
+
+  // Metadata
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@unique([industry, region])
+  @@index([industry])
+  @@index([region])
+  @@map("industry_benchmarks")
+}

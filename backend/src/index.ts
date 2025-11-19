@@ -3,6 +3,8 @@ import cors from 'cors';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
+import { logger } from './lib/logger.js';
+import { startDiskMonitoring, checkDiskSpace } from './lib/diskMonitor.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,12 +51,18 @@ app.use(cors());
 // Increase JSON payload limit to handle large geo-grid data in insights endpoint
 app.use(express.json({ limit: '10mb' }));
 
-// Health check endpoint
+// Health check endpoint with disk space monitoring
 app.get('/health', (req: Request, res: Response) => {
+  const diskInfo = checkDiskSpace();
   res.json({
-    status: 'ok',
+    status: diskInfo.status === 'ok' || diskInfo.status === 'warning' ? 'ok' : 'degraded',
     timestamp: new Date().toISOString(),
-    service: 'backend'
+    service: 'backend',
+    disk: {
+      availableGB: diskInfo.availableGB,
+      usedPercent: diskInfo.usedPercent,
+      status: diskInfo.status
+    }
   });
 });
 
@@ -82,10 +90,15 @@ app.use('/api/crm', crmRouter);
 // v1 API Routes (for modern frontend compatibility)
 app.use('/api/v1', apiV1Router);
 
+// Start disk monitoring BEFORE server starts
+logger.info('Starting disk space monitoring...');
+startDiskMonitoring();
+
 // Start server
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-  console.log(`Health check: http://localhost:${PORT}/health`);
+  logger.info(`Server running on http://localhost:${PORT}`);
+  logger.info(`Health check: http://localhost:${PORT}/health`);
+  logger.info('Backend server started successfully');
 });
 
 export default app;

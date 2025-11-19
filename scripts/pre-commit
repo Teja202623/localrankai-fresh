@@ -1,0 +1,105 @@
+#!/bin/bash
+# Pre-commit hook to prevent large files and log files from being committed
+
+# Maximum file size: 1MB (1048576 bytes)
+MAX_SIZE=1048576
+# Maximum file size warning: 500KB
+WARN_SIZE=524288
+
+echo "🔍 Pre-commit checks running..."
+
+# Check for large files
+echo "📏 Checking for large files..."
+LARGE_FILES=0
+
+for file in $(git diff --cached --name-only --diff-filter=ACM); do
+  if [ -f "$file" ]; then
+    size=$(wc -c < "$file" 2>/dev/null || echo 0)
+
+    if [ "$size" -gt "$MAX_SIZE" ]; then
+      size_mb=$(echo "scale=2; $size / 1024 / 1024" | bc)
+      echo "❌ ERROR: $file is too large (${size_mb}MB)"
+      echo "   Maximum file size is 1MB"
+      echo "   Consider:"
+      echo "   - Adding to .gitignore"
+      echo "   - Compressing the file"
+      echo "   - Using Git LFS for large files"
+      LARGE_FILES=1
+    elif [ "$size" -gt "$WARN_SIZE" ]; then
+      size_kb=$(echo "scale=0; $size / 1024" | bc)
+      echo "⚠️  WARNING: $file is large (${size_kb}KB)"
+    fi
+  fi
+done
+
+if [ "$LARGE_FILES" -eq 1 ]; then
+  echo ""
+  echo "❌ Commit rejected: Files exceed maximum size limit"
+  exit 1
+fi
+
+# Check for log files
+echo "📝 Checking for log files..."
+LOG_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(log)$' || true)
+
+if [ -n "$LOG_FILES" ]; then
+  echo "❌ ERROR: Attempting to commit log files:"
+  echo "$LOG_FILES" | sed 's/^/   /'
+  echo ""
+  echo "   Log files should be in .gitignore, not committed to git"
+  echo "   Add these patterns to .gitignore:"
+  echo "   - *.log"
+  echo "   - logs/"
+  exit 1
+fi
+
+# Check for database files
+echo "💾 Checking for database files..."
+DB_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(db|sqlite|sqlite3)$' | grep -v 'schema\|migration' || true)
+
+if [ -n "$DB_FILES" ]; then
+  echo "⚠️  WARNING: Attempting to commit database files:"
+  echo "$DB_FILES" | sed 's/^/   /'
+  echo ""
+  echo "   Database files should typically be in .gitignore"
+  echo "   Press Ctrl+C to cancel, or wait 5 seconds to continue..."
+  sleep 5
+fi
+
+# Check for environment files with potential secrets
+echo "🔐 Checking for environment files..."
+ENV_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^\.env$|^\.env\..*$' | grep -v '\.env\.example$' || true)
+
+if [ -n "$ENV_FILES" ]; then
+  echo "❌ ERROR: Attempting to commit environment files:"
+  echo "$ENV_FILES" | sed 's/^/   /'
+  echo ""
+  echo "   Environment files may contain secrets and should NEVER be committed"
+  echo "   Instead, commit .env.example with placeholder values"
+  exit 1
+fi
+
+# Check for common secret patterns
+echo "🔑 Checking for potential secrets..."
+SECRETS_FOUND=0
+
+for file in $(git diff --cached --name-only --diff-filter=ACM); do
+  if [ -f "$file" ] && [ -n "$(file -b --mime-type "$file" | grep 'text/')" ]; then
+    # Check for API keys, tokens, passwords (case insensitive)
+    if grep -iE "(api[_-]?key|api[_-]?secret|password|token|secret[_-]?key|private[_-]?key|auth[_-]?token).*=.*['\"][a-zA-Z0-9]{20,}['\"]" "$file" > /dev/null 2>&1; then
+      echo "⚠️  WARNING: Potential secret found in $file"
+      echo "   Please review and ensure no secrets are being committed"
+      SECRETS_FOUND=1
+    fi
+  fi
+done
+
+if [ "$SECRETS_FOUND" -eq 1 ]; then
+  echo ""
+  echo "⚠️  Potential secrets detected. Review carefully!"
+  echo "   Press Ctrl+C to cancel, or wait 5 seconds to continue..."
+  sleep 5
+fi
+
+echo "✅ Pre-commit checks passed!"
+exit 0

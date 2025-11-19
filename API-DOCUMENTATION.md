@@ -86,7 +86,7 @@ For future production deployments, implement:
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 # API Key
-X-API-Key: sk_live_xxxxxxxxxxxxxxxxxxxxxxxx
+X-API-Key: sk_live_YOUR_STRIPE_API_KEY_HERE
 ```
 
 ### Permission Levels (Future)

@@ -36,3 +36,4 @@ coverage/
 # Misc
 *.bak
 .cache/
+.claude/

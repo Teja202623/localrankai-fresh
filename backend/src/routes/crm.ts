@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { ProspectService } from '../services/prospect.service.js';
+import { CompanyService } from '../services/company.service.js';
 
 const router = Router();
 
@@ -102,23 +103,104 @@ router.get('/pipeline', async (req: Request, res: Response) => {
 router.get('/leads', async (req: Request, res: Response) => {
   try {
     const { status, salesStatus, companyId } = req.query;
-    
+
     const filters: any = {};
     if (status) filters.status = status as string;
     if (salesStatus) filters.salesStatus = salesStatus as string;
     if (companyId) filters.companyId = companyId as string;
-    
+
     const prospects = await ProspectService.getAllProspects(filters);
-    
+
     res.json({
       success: true,
-      data: prospects,
+      prospects: prospects,
       count: prospects.length,
     });
   } catch (error) {
     console.error('Error fetching leads:', error);
     res.status(500).json({
       error: 'Failed to fetch leads',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+});
+
+/**
+ * GET /api/crm/companies
+ * Get all companies with optional filtering
+ */
+router.get('/companies', async (req: Request, res: Response) => {
+  try {
+    const { industry, search } = req.query;
+
+    let companies = await CompanyService.getAllCompanies();
+
+    // Apply filters
+    if (industry) {
+      companies = companies.filter(c => c.industry?.toLowerCase() === (industry as string).toLowerCase());
+    }
+
+    if (search) {
+      const searchLower = (search as string).toLowerCase();
+      companies = companies.filter(c =>
+        c.name.toLowerCase().includes(searchLower) ||
+        c.website?.toLowerCase().includes(searchLower)
+      );
+    }
+
+    res.json({
+      success: true,
+      companies,
+      count: companies.length,
+    });
+  } catch (error) {
+    console.error('Error fetching companies:', error);
+    res.status(500).json({
+      error: 'Failed to fetch companies',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+});
+
+/**
+ * GET /api/crm/companies/industries/list
+ * Get list of unique industries from companies
+ */
+router.get('/companies/industries/list', async (req: Request, res: Response) => {
+  try {
+    const companies = await CompanyService.getAllCompanies();
+    const industries = [...new Set(companies.map(c => c.industry).filter(Boolean))];
+
+    res.json({
+      success: true,
+      industries: industries.sort(),
+    });
+  } catch (error) {
+    console.error('Error fetching industries:', error);
+    res.status(500).json({
+      error: 'Failed to fetch industries',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+});
+
+/**
+ * POST /api/crm/companies
+ * Create a new company
+ */
+router.post('/companies', async (req: Request, res: Response) => {
+  try {
+    const companyData = req.body;
+    const company = await CompanyService.createCompany(companyData);
+
+    res.status(201).json({
+      success: true,
+      company,
+    });
+  } catch (error) {
+    console.error('Error creating company:', error);
+    res.status(500).json({
+      error: 'Failed to create company',
       details: error instanceof Error ? error.message : 'Unknown error',
     });
   }

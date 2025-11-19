@@ -626,7 +626,7 @@ const LeadsView = () => {
         const res = await fetch(`/api/crm/leads?${params.toString()}`);
         if (res.ok) {
           const data = await res.json();
-          setProspects(data.prospects);
+          setProspects(data.prospects || []);
         } else {
           setError("Failed to fetch leads");
         }
@@ -717,7 +717,7 @@ const LeadsView = () => {
               </tr>
             </thead>
             <tbody>
-              {prospects.length === 0 ? (
+              {!prospects || prospects.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-6 py-12 text-center text-gray-500">
                     No leads found
